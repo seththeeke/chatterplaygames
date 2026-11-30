@@ -85,12 +85,9 @@ export function createDynamoPlayerDao(
   tableName: string,
   client: DocumentSender = documentClient(),
 ): PlayerDao {
-  const counterNames = {
-    "#gp": "gamesPlayed",
-    "#c": "count",
-    "#p": "period",
-    "#ws": "windowStart",
-  };
+  /* DynamoDB refuses a name no expression uses, and the window check never reads the count. */
+  const windowNames = { "#gp": "gamesPlayed", "#p": "period", "#ws": "windowStart" };
+  const counterNames = { ...windowNames, "#c": "count" };
   /* The stored window's count goes up by one, below the limit when there is one. */
   const addToWindow = async (
     playerId: string,
@@ -144,7 +141,7 @@ export function createDynamoPlayerDao(
           Key: { playerId },
           ...expression,
           ConditionExpression: "attribute_not_exists(#gp) OR #gp.#p <> :p OR #gp.#ws <> :ws",
-          ExpressionAttributeNames: { ...expression.ExpressionAttributeNames, ...counterNames },
+          ExpressionAttributeNames: { ...expression.ExpressionAttributeNames, ...windowNames },
           ExpressionAttributeValues: {
             ...expression.ExpressionAttributeValues,
             ":p": window.period,

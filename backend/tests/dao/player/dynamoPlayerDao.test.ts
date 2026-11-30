@@ -196,5 +196,12 @@ describe("DynamoPlayerDao", () => {
     await dao.giveBackGame("GUEST#g-1", day, AT);
     await expect(dao.giveBackGame("GUEST#g-1", day, AT)).rejects.toThrow("throttled");
     await expect(dao.countGame("GUEST#g-1", day, 5, AT, seed)).rejects.toThrow("throttled");
+    /* DynamoDB rejects a name that no expression uses. */
+    for (const sent of stub.sent) {
+      const expressions = `${String(sent.input["UpdateExpression"])} ${String(sent.input["ConditionExpression"])}`;
+      for (const name of Object.keys(sent.input["ExpressionAttributeNames"] as object)) {
+        expect(expressions).toContain(name);
+      }
+    }
   });
 });
