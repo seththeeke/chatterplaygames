@@ -82,7 +82,10 @@ describe("voice turns from the microphone", () => {
     const user = await open(services);
     fireEvent.keyDown(document.body, { key: " " });
     const stop = await screen.findByRole("button", { name: "Stop (Space)" });
-    expect(stop).toHaveFocus();
+    /* The button renders just before the effect that focuses it, which a slow runner can observe. */
+    await waitFor(() => {
+      expect(stop).toHaveFocus();
+    });
     expect(screen.getByRole("status")).toHaveTextContent("Listening");
     expect(screen.getByRole("status")).toHaveTextContent("Speak now, then press Space.");
     expect(screen.getByTestId("recording-indicator")).toHaveClass("ap-listening-pulse");
