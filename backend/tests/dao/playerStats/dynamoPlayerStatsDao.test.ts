@@ -4,7 +4,7 @@ import { StatsVersionConflictError } from "../../../src/dao/playerStats/playerSt
 import { sampleStats } from "../gameSession/gameSessionDaoContract";
 import { cancelled, stubDynamo } from "../dynamoStub";
 
-const TABLE = "AllPlay-PlayerStats-Test";
+const TABLE = "ChatterPlay-PlayerStats-Test";
 const item = sampleStats("ACCT#a");
 
 describe("DynamoPlayerStatsDao", () => {

@@ -15,8 +15,8 @@ function build(stageName: "Test" | "Prod") {
 describe("ChatterPlayStage", () => {
   it("creates the stateful and app stacks with stage names", () => {
     const stage = build("Test");
-    expect(stage.stateful.stackName).toBe("AllPlayStateful-Test");
-    expect(stage.app.stackName).toBe("AllPlayApp-Test");
+    expect(stage.stateful.stackName).toBe("ChatterPlayStateful-Test");
+    expect(stage.app.stackName).toBe("ChatterPlayApp-Test");
     expect(stage.stateful.stage).toBe("Test");
     expect(stage.app.stage).toBe("Test");
   });

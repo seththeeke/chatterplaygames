@@ -24,7 +24,7 @@ describe("ChatterPlayStatefulStack", () => {
         DeletionPolicy: string;
       }[];
       expect(Object.keys(secrets)).toHaveLength(1);
-      expect(secret?.Properties.Name).toBe(`allplay/${stageName.toLowerCase()}/federation`);
+      expect(secret?.Properties.Name).toBe(`chatterplay/${stageName.toLowerCase()}/federation`);
       expect(JSON.parse(secret?.Properties.SecretString ?? "{}")).toEqual(
         Object.fromEntries(FEDERATION_FIELDS.map((field) => [field, PENDING])),
       );
@@ -44,7 +44,7 @@ describe("ChatterPlayStatefulStack", () => {
   it("creates the Players table with guest TTL and the ByEmail index, and Preferences by scope", () => {
     const { template } = synth("Test");
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-Players-Test",
+      TableName: "ChatterPlay-Players-Test",
       KeySchema: [{ AttributeName: "playerId", KeyType: "HASH" }],
       TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
       GlobalSecondaryIndexes: [
@@ -62,7 +62,7 @@ describe("ChatterPlayStatefulStack", () => {
       ],
     });
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-Preferences-Test",
+      TableName: "ChatterPlay-Preferences-Test",
       KeySchema: [
         { AttributeName: "playerId", KeyType: "HASH" },
         { AttributeName: "scope", KeyType: "RANGE" },
@@ -70,7 +70,7 @@ describe("ChatterPlayStatefulStack", () => {
       TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
     });
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-MergeTokens-Test",
+      TableName: "ChatterPlay-MergeTokens-Test",
       KeySchema: [{ AttributeName: "tokenHash", KeyType: "HASH" }],
       TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
     });
@@ -82,12 +82,12 @@ describe("ChatterPlayStatefulStack", () => {
   it("creates the game tables: sessions, seats with the resume index, and stats, each with the guest TTL", () => {
     const { template } = synth("Test");
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-GameSessions-Test",
+      TableName: "ChatterPlay-GameSessions-Test",
       KeySchema: [{ AttributeName: "sessionId", KeyType: "HASH" }],
       TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
     });
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-SeatAssignments-Test",
+      TableName: "ChatterPlay-SeatAssignments-Test",
       KeySchema: [
         { AttributeName: "playerId", KeyType: "HASH" },
         { AttributeName: "sessionId", KeyType: "RANGE" },
@@ -105,7 +105,7 @@ describe("ChatterPlayStatefulStack", () => {
       ],
     });
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-PlayerStats-Test",
+      TableName: "ChatterPlay-PlayerStats-Test",
       KeySchema: [
         { AttributeName: "playerId", KeyType: "HASH" },
         { AttributeName: "statsKey", KeyType: "RANGE" },
@@ -113,14 +113,14 @@ describe("ChatterPlayStatefulStack", () => {
       TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
     });
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-MetricRollups-Test",
+      TableName: "ChatterPlay-MetricRollups-Test",
       KeySchema: [
         { AttributeName: "rollupType", KeyType: "HASH" },
         { AttributeName: "period", KeyType: "RANGE" },
       ],
     });
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-ConversationMessages-Test",
+      TableName: "ChatterPlay-ConversationMessages-Test",
       KeySchema: [
         { AttributeName: "sessionId", KeyType: "HASH" },
         { AttributeName: "messageId", KeyType: "RANGE" },
@@ -128,7 +128,7 @@ describe("ChatterPlayStatefulStack", () => {
       TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
     });
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-RateLimits-Test",
+      TableName: "ChatterPlay-RateLimits-Test",
       KeySchema: [{ AttributeName: "counterKey", KeyType: "HASH" }],
       TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
     });
@@ -158,30 +158,30 @@ describe("ChatterPlayStatefulStack", () => {
     const assume = statements.find((statement) => String(statement.Action) === "sts:AssumeRole");
     const scan = statements.find((statement) => String(statement.Action) === "dynamodb:Scan");
     expect(JSON.stringify(scan?.Resource)).toContain(
-      ":dynamodb:us-east-1:111111111111:table/AllPlay-Players-Test/index/ByEmail",
+      ":dynamodb:us-east-1:111111111111:table/ChatterPlay-Players-Test/index/ByEmail",
     );
     expect(JSON.stringify(scan?.Resource)).toContain(
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-Players-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-Players-Test"',
     );
     /* ARNs carry the partition as a CloudFormation reference; compare the rest. */
     const arns = JSON.stringify(tables?.Resource);
     for (const suffix of [
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-Players-Test"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-Players-Test/index/ByEmail"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-Preferences-Test"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-GameSessions-Test"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-SeatAssignments-Test"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-SeatAssignments-Test/index/ByPlayerGame"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-PlayerStats-Test"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-RateLimits-Test"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-MetricRollups-Test"',
-      ':dynamodb:us-east-1:111111111111:table/AllPlay-ConversationMessages-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-Players-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-Players-Test/index/ByEmail"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-Preferences-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-GameSessions-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-SeatAssignments-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-SeatAssignments-Test/index/ByPlayerGame"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-PlayerStats-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-RateLimits-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-MetricRollups-Test"',
+      ':dynamodb:us-east-1:111111111111:table/ChatterPlay-ConversationMessages-Test"',
     ])
       expect(arns).toContain(suffix);
     expect(arns).not.toContain("*");
     /* The conversation DAO deletes a session's messages in write batches. */
     expect(tables?.Action).toContain("dynamodb:BatchWriteItem");
-    expect(arns).toContain(':dynamodb:us-east-1:111111111111:table/AllPlay-MergeTokens-Test"');
+    expect(arns).toContain(':dynamodb:us-east-1:111111111111:table/ChatterPlay-MergeTokens-Test"');
     /* Test accounts are managed through one named role, assumed without a wildcard. */
     expect(JSON.stringify(assume?.Resource)).toContain(
       ":iam::111111111111:role/ChatterPlay-IntegrationAccounts-Test",

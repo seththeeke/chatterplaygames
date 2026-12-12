@@ -77,7 +77,7 @@ function emailEntry(item: Record<string, unknown>): EmailEntry {
 }
 
 /**
- * PlayerDao over the `AllPlay-Players-<Stage>` table (data-model.md section 4).
+ * PlayerDao over the `ChatterPlay-Players-<Stage>` table (data-model.md section 4).
  * Reads of the table are strongly consistent, so a player sees their own
  * writes; the `ByEmail` index is eventually consistent, as every GSI is.
  */

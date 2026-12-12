@@ -69,7 +69,7 @@ describe("settings persistence", () => {
         updatedAt: "2026-11-28T00:00:00.000Z",
       },
     });
-    const dao = createDynamoPreferenceDao("AllPlay-Preferences-Test", stub);
+    const dao = createDynamoPreferenceDao("ChatterPlay-Preferences-Test", stub);
     const stored = await dao.patch("GUEST#g", "APP", CHANGED_SETTINGS, "2026-11-28T00:00:00.000Z");
     expect(stored).toMatchObject(CHANGED_SETTINGS);
     const names = Object.values(

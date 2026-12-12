@@ -15,7 +15,7 @@ export function createInMemoryDeploymentPipeline(
       runs.unshift({
         executionId,
         status: "InProgress",
-        startedBy: "assumed-role/AllPlayApp-Local-AdminApiRole/local",
+        startedBy: "assumed-role/ChatterPlayApp-Local-AdminApiRole/local",
         startedAt: at,
         lastUpdatedAt: at,
       });

@@ -53,7 +53,7 @@ describe("bootstrap", () => {
       userPoolId: "us-east-1_pool",
       userPoolClientId: "client",
       identityPoolId: "us-east-1:pool",
-      oauthDomain: "allplay-test-x.auth.us-east-1.amazoncognito.com",
+      oauthDomain: "chatterplay-test-x.auth.us-east-1.amazoncognito.com",
     });
     sessionStorage.setItem("chatterplay.pendingProvider", "GOOGLE");
     window.history.replaceState(null, "", "/?error_description=CHATTERPLAY_ACCOUNT_LINKED");

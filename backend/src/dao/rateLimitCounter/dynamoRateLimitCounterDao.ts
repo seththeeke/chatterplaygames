@@ -2,7 +2,7 @@ import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { conditionFailed, documentClient, type DocumentSender } from "../dynamo";
 import type { RateLimitCounterDao } from "./rateLimitCounterDao";
 
-/** RateLimitCounterDao over `AllPlay-RateLimits-<Stage>`: one conditional `ADD` per check (data-model.md section 10). */
+/** RateLimitCounterDao over `ChatterPlay-RateLimits-<Stage>`: one conditional `ADD` per check (data-model.md section 10). */
 export function createDynamoRateLimitCounterDao(
   tableName: string,
   client: DocumentSender = documentClient(),

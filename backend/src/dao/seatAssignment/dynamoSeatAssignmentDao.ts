@@ -3,7 +3,7 @@ import { SeatAssignmentSchema } from "../../models/seatAssignment";
 import { documentClient, queryAll, type DocumentSender } from "../dynamo";
 import type { SeatAssignmentDao } from "./seatAssignmentDao";
 
-/** SeatAssignmentDao over `AllPlay-SeatAssignments-<Stage>` (data-model.md section 7). */
+/** SeatAssignmentDao over `ChatterPlay-SeatAssignments-<Stage>` (data-model.md section 7). */
 export function createDynamoSeatAssignmentDao(
   tableName: string,
   client: DocumentSender = documentClient(),

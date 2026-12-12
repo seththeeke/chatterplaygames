@@ -3,7 +3,7 @@ import { createDynamoSeatAssignmentDao } from "../../../src/dao/seatAssignment/d
 import { sampleSeat, sampleSession } from "../gameSession/gameSessionDaoContract";
 import { stubDynamo } from "../dynamoStub";
 
-const TABLE = "AllPlay-SeatAssignments-Test";
+const TABLE = "ChatterPlay-SeatAssignments-Test";
 const seat = sampleSeat(sampleSession("s1"));
 
 describe("DynamoSeatAssignmentDao", () => {

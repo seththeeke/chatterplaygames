@@ -3,7 +3,7 @@ import { documentClient, updateExpression } from "../../../src/dao/dynamo";
 import { createDynamoPreferenceDao } from "../../../src/dao/preference/dynamoPreferenceDao";
 import { stubDynamo } from "../dynamoStub";
 
-const TABLE = "AllPlay-Preferences-Test";
+const TABLE = "ChatterPlay-Preferences-Test";
 const ITEM = {
   playerId: "GUEST#g",
   scope: "APP",

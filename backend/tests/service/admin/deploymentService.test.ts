@@ -43,7 +43,7 @@ describe("deployment service", () => {
     ).toBe("SCHEDULE");
     expect(
       triggerOf(
-        "arn:aws:sts::1:assumed-role/AllPlayApp-Prod-AdminApiRoleC6E9-x/ChatterPlay-AdminApi-Prod",
+        "arn:aws:sts::1:assumed-role/ChatterPlayApp-Prod-AdminApiRoleC6E9-x/ChatterPlay-AdminApi-Prod",
       ),
     ).toBe("ADMIN");
     expect(triggerOf("arn:aws:iam::1:user/someone")).toBe("MANUAL");

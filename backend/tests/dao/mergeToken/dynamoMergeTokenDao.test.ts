@@ -3,7 +3,7 @@ import { createDynamoMergeTokenDao } from "../../../src/dao/mergeToken/dynamoMer
 import { conditionalCheckFailed, stubDynamo } from "../dynamoStub";
 import { issued } from "./mergeTokenDaoContract";
 
-const TABLE = "AllPlay-MergeTokens-Test";
+const TABLE = "ChatterPlay-MergeTokens-Test";
 const HASH = "a".repeat(64);
 
 describe("DynamoMergeTokenDao", () => {

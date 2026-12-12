@@ -130,7 +130,7 @@ The file is parsed and validated with zod when the decider starts. It ships with
 
 ## 6. Conversation Storage
 
-Entity `ConversationMessage`, table `AllPlay-ConversationMessages-<Stage>`.
+Entity `ConversationMessage`, table `ChatterPlay-ConversationMessages-<Stage>`.
 
 | Key           | Attribute   | Type          |
 | ------------- | ----------- | ------------- |

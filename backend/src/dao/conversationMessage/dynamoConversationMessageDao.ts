@@ -18,7 +18,7 @@ const BatchResultSchema = z.object({
 
 type DeleteRequest = { DeleteRequest: { Key: { sessionId: string; messageId: string } } };
 
-/** ConversationMessageDao over `AllPlay-ConversationMessages-<Stage>` (conversational-ai.md section 6). */
+/** ConversationMessageDao over `ChatterPlay-ConversationMessages-<Stage>` (conversational-ai.md section 6). */
 export function createDynamoConversationMessageDao(
   tableName: string,
   client: DocumentSender = documentClient(),

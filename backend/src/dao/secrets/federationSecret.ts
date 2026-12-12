@@ -25,7 +25,7 @@ export interface SecretSender {
 }
 
 /**
- * Reads the Apple credentials from `allplay/<stage>/federation` once per
+ * Reads the Apple credentials from `chatterplay/<stage>/federation` once per
  * container. Null while any Apple field is still the PENDING placeholder, so
  * callers skip Apple work until the owner has set the values.
  */

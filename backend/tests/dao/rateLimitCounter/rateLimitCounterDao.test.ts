@@ -11,12 +11,12 @@ describe("in-memory rate limit counters", () => {
 describe("DynamoRateLimitCounterDao", () => {
   it("adds one under the limit, keeping the first ttl, and reads a failed condition as full", async () => {
     const stub = stubDynamo({}, conditionalCheckFailed(), new Error("down"));
-    const dao = createDynamoRateLimitCounterDao("AllPlay-RateLimits-Test", stub);
+    const dao = createDynamoRateLimitCounterDao("ChatterPlay-RateLimits-Test", stub);
     expect(await dao.increment("k", 20, 99)).toBe(true);
     expect(stub.sent[0]).toEqual({
       command: "UpdateCommand",
       input: {
-        TableName: "AllPlay-RateLimits-Test",
+        TableName: "ChatterPlay-RateLimits-Test",
         Key: { counterKey: "k" },
         UpdateExpression: "ADD #count :one SET #ttl = if_not_exists(#ttl, :ttl)",
         ConditionExpression: "attribute_not_exists(counterKey) OR #count < :limit",

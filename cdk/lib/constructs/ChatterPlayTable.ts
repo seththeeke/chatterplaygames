@@ -1,7 +1,7 @@
 import { RemovalPolicy, Validations } from "aws-cdk-lib";
 import { AttributeType, Billing, ProjectionType, TableV2 } from "aws-cdk-lib/aws-dynamodb";
 import { Construct } from "constructs";
-import { isProd, tableName, type StageName } from "../config";
+import { isProd, resourceName, type StageName } from "../config";
 
 export interface TableKey {
   name: string;
@@ -17,7 +17,7 @@ export interface TableIndex {
 
 export interface ChatterPlayTableProps {
   stage: StageName;
-  /** Entity name from data-model.md, for example `Players`; the table is `AllPlay-<entity>-<Stage>`. */
+  /** Entity name from data-model.md, for example `Players`; the table is `ChatterPlay-<entity>-<Stage>`. */
   entity: string;
   partitionKey: TableKey;
   sortKey?: TableKey;
@@ -51,7 +51,7 @@ export class ChatterPlayTable extends Construct {
     super(scope, id);
     const prod = isProd(props.stage);
     this.table = new TableV2(this, "Table", {
-      tableName: tableName(props.entity, props.stage),
+      tableName: resourceName(props.entity, props.stage),
       partitionKey: attribute(props.partitionKey),
       ...(props.sortKey === undefined ? {} : { sortKey: attribute(props.sortKey) }),
       billing: Billing.onDemand(),

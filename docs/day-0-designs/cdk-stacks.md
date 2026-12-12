@@ -9,33 +9,21 @@ Related specs: `data-model.md`, `game-engine.md`, `action-decision.md`, `authn-a
 ## 1. Principles
 
 1. All infrastructure is TypeScript CDK in `cdk/`. Nothing is created by hand except the items listed in Section 10.
-2. One AWS account, region `us-east-1`. Test and Prod are two deployments of the same stage class, and every named resource carries the stage suffix: `ChatterPlay-<Name>-<Stage>`, except the retained names in Section 1.1.
+2. One AWS account, region `us-east-1`. Test and Prod are two deployments of the same stage class, and every named resource carries the stage suffix: `ChatterPlay-<Name>-<Stage>`.
 3. Serverless only. No resource has an hourly charge: no NAT gateways, VPCs, provisioned concurrency, provisioned DynamoDB capacity, or always-on compute.
 4. Every resource type is wrapped in a Chatter Play Games construct that applies project defaults, and stacks instantiate those constructs rather than raw CDK classes.
 
-### 1.1 Retained Names
+### 1.1 Former Name
 
-The product was named All Play until 2026-12-12. Every resource that holds no data carries the `ChatterPlay` name. CloudFormation renames the resources below only by replacing them, so they keep the first name (`RETAINED_PREFIX` in `cdk/lib/config.ts`):
-
-| Resource | Retained name | Why |
-|---|---|---|
-| DynamoDB tables | `AllPlay-<Entity>-<Stage>` | A new name is a new, empty table |
-| Stage stacks | `AllPlayStateful-<Stage>`, `AllPlayApp-<Stage>` | A new stack name creates every resource again. The app stack owns the Identity Pool (guest identities) and the app clients (signed-in sessions) |
-| Federation and integration secrets | `allplay/<stage>/federation`, `allplay/test/integration` | A new name is a new secret, and the app stack imports the old one's ARN |
-| Managed login domain | `allplay-<stage>-<suffix>` | A User Pool holds one prefix domain, so CloudFormation cannot create the new one before it deletes the old one |
-| GitHub connection | `AllPlay-GitHub` | A connection cannot be renamed, and a new one is authorized by hand |
-| GitHub repository | `seththeeke/allplay` | Renamed on GitHub by the owner, together with `REPOSITORY` in the pipeline stack |
-| Local AWS profile | `allplays` | A setting of the developer's machine, enforced by the profile guard |
-
-User Pools, Identity Pools and the HTTP APIs are renamed in place and keep their ids.
+The product was named All Play until 2026-12-12. Every resource in AWS carries the `ChatterPlay` name. Three things outside the stacks keep the old one: the GitHub connection `AllPlay-GitHub`, because a connection cannot be renamed and a new one is authorized by hand; the repository `seththeeke/allplay`, which its owner renames on GitHub together with `REPOSITORY` in the pipeline stack; and the local AWS profile `allplays`, a setting of the developer's machine.
 
 ## 2. Stacks
 
 | Stack | Instances | Contents |
 |---|---|---|
 | `ChatterPlayPipeline` | One | CodePipeline, CodeBuild projects, GitHub connection reference, daily schedule, budgets, alert topic, andon topic and `ChatterPlay-AndonCord` (`productionalization.md` Section 4) |
-| `AllPlayStateful-<Stage>` | Test, Prod | DynamoDB tables, the federation secret, Cognito User Pool (groups, domain, identity providers, triggers) |
-| `AllPlayApp-<Stage>` | Test, Prod | HTTP API and its Lambdas, the User Pool app clients and the Identity Pool with its four roles (the web client's URLs name this stack's CloudFront origin, so they cannot live in the stateful stack without a dependency cycle; the Identity Pool is retained on deletion so guest identities survive), metrics rollup job and schedule, web hosting (S3, CloudFront), stage `config.json`, Transcribe vocabulary, IAM route policies attached to the Identity Pool roles, alarms |
+| `ChatterPlayStateful-<Stage>` | Test, Prod | DynamoDB tables, the federation secret, Cognito User Pool (groups, domain, identity providers, triggers) |
+| `ChatterPlayApp-<Stage>` | Test, Prod | HTTP API and its Lambdas, the User Pool app clients and the Identity Pool with its four roles (the web client's URLs name this stack's CloudFront origin, so they cannot live in the stateful stack without a dependency cycle; the Identity Pool is retained on deletion so guest identities survive), metrics rollup job and schedule, web hosting (S3, CloudFront), stage `config.json`, Transcribe vocabulary, IAM route policies attached to the Identity Pool roles, alarms |
 
 The stateful and app split protects player data and identities from application changes: the stateful stack has termination protection in Prod, retains its resources on deletion, and changes rarely. The app stack can be replaced freely. The app stack depends on the stateful stack and receives its resources as constructor props; the stateful stack never references the app stack. Policies that grant the Identity Pool roles access to API routes are `iam.Policy` resources created in the app stack and attached to those roles, which keeps the dependency one-way.
 
@@ -102,9 +90,9 @@ Each Lambda role is granted only the specific table ARNs (and index ARNs), Bedro
 | Triggers | EventBridge Scheduler daily at 10:00 UTC, and `POST /v1/admin/deployments` from either stage |
 | Synth | `npm ci` in each package; lint everywhere; unit tests with coverage gates in `backend/`, `web-app/` and `cdk/`; `web-app` build; `cdk synth` with cdk-nag checks |
 | Self-mutate | Updates the pipeline from the synthesized template |
-| Deploy Test | `AllPlayStateful-Test`, then `AllPlayApp-Test` |
-| Test verification | A CodeBuild step (`CodeBuildStep`) with `INTEGRATION_SCOPE=stage`: API integration tests against Test (`backend` `npm run test:integration` with the stage's API URL), including tests that write data. Its role holds only the stage's `verifyGrants`: each construct that integration tests exercise adds the grants they need there, such as a table's read and write. Test accounts (`authn-authz.md` Section 10) are managed through `ChatterPlay-IntegrationAccounts-Test`, a role in `AllPlayStateful-Test` only, holding `AdminCreateUser`, `AdminSetUserPassword`, `AdminAddUserToGroup` and `AdminDeleteUser` on that pool; the verification role may assume it by name, so its policy needs no wildcard and no reference into the stage. Tests that write tag their data with the run id (`itest-<build id>`) and remove it after the file's tests. Then a smoke test of the Test CloudFront URL, and Playwright browser smoke tests from CDK-10 |
-| Deploy Prod | Runs only when Test verification passes: `AllPlayStateful-Prod`, then `AllPlayApp-Prod` |
+| Deploy Test | `ChatterPlayStateful-Test`, then `ChatterPlayApp-Test` |
+| Test verification | A CodeBuild step (`CodeBuildStep`) with `INTEGRATION_SCOPE=stage`: API integration tests against Test (`backend` `npm run test:integration` with the stage's API URL), including tests that write data. Its role holds only the stage's `verifyGrants`: each construct that integration tests exercise adds the grants they need there, such as a table's read and write. Test accounts (`authn-authz.md` Section 10) are managed through `ChatterPlay-IntegrationAccounts-Test`, a role in `ChatterPlayStateful-Test` only, holding `AdminCreateUser`, `AdminSetUserPassword`, `AdminAddUserToGroup` and `AdminDeleteUser` on that pool; the verification role may assume it by name, so its policy needs no wildcard and no reference into the stage. Tests that write tag their data with the run id (`itest-<build id>`) and remove it after the file's tests. Then a smoke test of the Test CloudFront URL, and Playwright browser smoke tests from CDK-10 |
+| Deploy Prod | Runs only when Test verification passes: `ChatterPlayStateful-Prod`, then `ChatterPlayApp-Prod` |
 | Prod verification | The same step with `INTEGRATION_SCOPE=readonly`, so tests that write are skipped: load the site and `GET /v1/health`; from AA-4 also obtain guest credentials and `GET /v1/games`; from CDK-10 the Playwright smoke tests except the one that deals a game, which runs in Test only (`SMOKE_WRITES=stage`). Chromium's system libraries come from the build image's `dnf`, because Playwright installs them only on Debian and Ubuntu |
 
 CodeBuild uses the small ARM Linux image with npm caching. A failed run sends a notification to the alert topic.
@@ -174,7 +162,7 @@ Done once by hand, documented in `docs/runbooks/bootstrap.md`:
 2. A CodeConnections connection to GitHub, authorized in the console; its ARN is stored in the SSM parameter `/chatterplay/github-connection-arn`.
 3. Confirming the `ChatterPlay-Alerts` email subscription from the inbox after the first pipeline deploy.
 4. The federation secret per stage (`authn-authz.md` Section 3.1) and the Google and Apple developer configuration.
-5. The integration test secret `allplay/test/integration`.
+5. The integration test secret `chatterplay/test/integration`.
 6. The first `cdk deploy ChatterPlayPipeline`; afterward the pipeline deploys itself.
 
 Every mutating command follows the CLAUDE.md deploy safety gate.
@@ -182,7 +170,7 @@ Every mutating command follows the CLAUDE.md deploy safety gate.
 ## 11. Codebase Layout
 
 ```
-allplay/
+chatterplay/
   CLAUDE.md
   package.json              root scripts only: lint, test, coverage rollup, docs check
   .github/workflows/ci.yml
@@ -319,7 +307,7 @@ Tooling:
 | CDK-10 | 7. Web app polishing | Playwright smoke step and Prod verification step |
 | CDK-11 | Domain | `StageDomain`, certificates, aliases and the API custom domain (Section 8) |
 | CDK-13 | Open | An SES domain identity for `chatterplaygames.com` as the Cognito email sender |
-| RB-1 | Rebrand | The product is Chatter Play Games: user-facing text, code, packages, environment variables and every resource outside Section 1.1; the pipeline stack becomes `ChatterPlayPipeline` (`bootstrap.md` Section 5) |
+| RB-1 | Rebrand | The product is Chatter Play Games: user-facing text, code, packages, environment variables and every AWS resource, by deploying new stacks and deleting the old ones with their data (`bootstrap.md` Section 5) |
 | CDK-12 | Superseded by `local-development.md` | Emulator Dockerfile and run script, `test:emulator` setup, first emulator tests for the `Players` and `Preferences` DAOs |
 
 Authentication, data and engine resources are added by the legs of their own specs (`AA-*`, `DM-*`, `GE-*`, `AD-*`), using these constructs.

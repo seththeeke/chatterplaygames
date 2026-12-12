@@ -7,7 +7,7 @@ import {
   conversationMessageDaoContract,
 } from "./conversationMessageDaoContract";
 
-const TABLE = "AllPlay-ConversationMessages-Test";
+const TABLE = "ChatterPlay-ConversationMessages-Test";
 
 describe("in-memory conversation messages", () => {
   conversationMessageDaoContract(() => createInMemoryConversationMessageDao());

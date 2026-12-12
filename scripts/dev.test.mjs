@@ -48,7 +48,7 @@ test("builds the local-aws-auth override and server variables from the Test conf
     userPoolId: "us-east-1_pool",
     userPoolClientId: "client",
     identityPoolId: "us-east-1:pool",
-    oauthDomain: "allplay-test-x.auth.us-east-1.amazoncognito.com",
+    oauthDomain: "chatterplay-test-x.auth.us-east-1.amazoncognito.com",
   });
   assert.equal(setup.webOverride.localAuth, "COGNITO_TEST");
   assert.equal(setup.webOverride.stage, undefined);

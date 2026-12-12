@@ -9,7 +9,7 @@ Related specs: `game-engine.md` (game state shape and rules documents), `action-
 ## 1. Storage Principles
 
 1. All persistence is DynamoDB in on-demand (PAY_PER_REQUEST) billing mode. No table has provisioned capacity, so idle cost is zero.
-2. One table per entity. Tables are named `AllPlay-<Entity>-<Stage>` where `<Stage>` is `Test` or `Prod`, because both stages share one AWS account. `AllPlay` is the product's first name, retained because a table cannot be renamed (`cdk-stacks.md` Section 1.1).
+2. One table per entity. Tables are named `ChatterPlay-<Entity>-<Stage>` where `<Stage>` is `Test` or `Prod`, because both stages share one AWS account.
 3. Every table has point-in-time recovery enabled in Prod only, deletion protection enabled in Prod only, and `RemovalPolicy.RETAIN` in both stages.
 4. Every item carries `entityVersion` (integer, the schema version of the item shape) and `createdAt` / `updatedAt` (ISO 8601 UTC strings).
 5. Enum values are stored in ALL_CAPS (`IN_PROGRESS`, `GUEST`).
@@ -34,23 +34,23 @@ A guest who signs up or signs in has their data merged into the account player (
 
 | Entity | Table | Purpose | Expires |
 |---|---|---|---|
-| Player | `AllPlay-Players-<Stage>` | One item per guest or account | Guests: 90 days after last activity |
-| Preference | `AllPlay-Preferences-<Stage>` | Layered preferences: application scope and per-game scope | Guests: 90 days after last activity |
-| GameSession | `AllPlay-GameSessions-<Stage>` | One game being played: rules reference, engine state, status | Guest-only sessions: 90 days after last activity |
-| SeatAssignment | `AllPlay-SeatAssignments-<Stage>` | Links a player to a session seat; the social layer | Guests: 90 days after last activity |
-| PlayerStats | `AllPlay-PlayerStats-<Stage>` | Win/loss statistics per player, game and variant | Guests: 90 days after last activity |
-| MergeToken | `AllPlay-MergeTokens-<Stage>` | Single-use proof that a caller owned a guest identity | 10 minutes |
-| RateLimitCounter | `AllPlay-RateLimits-<Stage>` | Per-player request counters for the decision endpoint | 2 days |
-| MetricRollup | `AllPlay-MetricRollups-<Stage>` | Daily aggregates shown on /admin | No |
-| GameDefinition | `AllPlay-GameDefinitions-<Stage>` | Community rules documents (Game Building phase) | No |
-| ConversationMessage | `AllPlay-ConversationMessages-<Stage>` | The game speaker conversation of one session (`conversational-ai.md` Section 6) | 90 days after the conversation's last message |
-| SystemFlag | `AllPlay-SystemFlags-<Stage>` | Stage-wide switches, such as the andon cord (`productionalization.md` Section 4) | No |
+| Player | `ChatterPlay-Players-<Stage>` | One item per guest or account | Guests: 90 days after last activity |
+| Preference | `ChatterPlay-Preferences-<Stage>` | Layered preferences: application scope and per-game scope | Guests: 90 days after last activity |
+| GameSession | `ChatterPlay-GameSessions-<Stage>` | One game being played: rules reference, engine state, status | Guest-only sessions: 90 days after last activity |
+| SeatAssignment | `ChatterPlay-SeatAssignments-<Stage>` | Links a player to a session seat; the social layer | Guests: 90 days after last activity |
+| PlayerStats | `ChatterPlay-PlayerStats-<Stage>` | Win/loss statistics per player, game and variant | Guests: 90 days after last activity |
+| MergeToken | `ChatterPlay-MergeTokens-<Stage>` | Single-use proof that a caller owned a guest identity | 10 minutes |
+| RateLimitCounter | `ChatterPlay-RateLimits-<Stage>` | Per-player request counters for the decision endpoint | 2 days |
+| MetricRollup | `ChatterPlay-MetricRollups-<Stage>` | Daily aggregates shown on /admin | No |
+| GameDefinition | `ChatterPlay-GameDefinitions-<Stage>` | Community rules documents (Game Building phase) | No |
+| ConversationMessage | `ChatterPlay-ConversationMessages-<Stage>` | The game speaker conversation of one session (`conversational-ai.md` Section 6) | 90 days after the conversation's last message |
+| SystemFlag | `ChatterPlay-SystemFlags-<Stage>` | Stage-wide switches, such as the andon cord (`productionalization.md` Section 4) | No |
 
 Core game rules documents (Spider Solitaire and every other game built by the Chatter Play Games team) are not stored in DynamoDB. They are versioned JSON files bundled with the backend (`game-engine.md` Section 3). `GameDefinition` holds only community-built games and is provisioned in the Game Building phase; its key design is fixed here so that the engine's rules repository interface covers both sources from day one.
 
 ## 4. Player
 
-Table `AllPlay-Players-<Stage>`.
+Table `ChatterPlay-Players-<Stage>`.
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -129,7 +129,7 @@ Sample account:
 
 ## 5. Preference
 
-Table `AllPlay-Preferences-<Stage>`. Preferences are layered: the `APP` scope holds application-wide settings, and each `GAME#<gameId>` scope holds settings for one game. The client resolves an effective value by reading the game scope first and falling back to the application scope, then to built-in defaults. One `Query` on the partition returns every layer.
+Table `ChatterPlay-Preferences-<Stage>`. Preferences are layered: the `APP` scope holds application-wide settings, and each `GAME#<gameId>` scope holds settings for one game. The client resolves an effective value by reading the game scope first and falling back to the application scope, then to built-in defaults. One `Query` on the partition returns every layer.
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -201,7 +201,7 @@ Sample game scope:
 
 ## 6. GameSession
 
-Table `AllPlay-GameSessions-<Stage>`. A session is one game from deal to finish. It holds the engine state and nothing about who is playing beyond seat ids; the player link lives in `SeatAssignment` (Section 7). This split is the seam that lets multiplayer sessions exist later without reshaping this table.
+Table `ChatterPlay-GameSessions-<Stage>`. A session is one game from deal to finish. It holds the engine state and nothing about who is playing beyond seat ids; the player link lives in `SeatAssignment` (Section 7). This split is the seam that lets multiplayer sessions exist later without reshaping this table.
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -267,7 +267,7 @@ Sample (state shown decoded; it is stored gzip-compressed):
 
 ## 7. SeatAssignment
 
-Table `AllPlay-SeatAssignments-<Stage>`. One item per player per session. This is the social layer: it answers "which sessions is this player in" without touching game state.
+Table `ChatterPlay-SeatAssignments-<Stage>`. One item per player per session. This is the social layer: it answers "which sessions is this player in" without touching game state.
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -315,7 +315,7 @@ Sample:
 
 ## 8. PlayerStats
 
-Table `AllPlay-PlayerStats-<Stage>`. One item per player, game and variant. Updated when a session ends:
+Table `ChatterPlay-PlayerStats-<Stage>`. One item per player, game and variant. Updated when a session ends:
 
 | Session end | Counted as |
 |---|---|
@@ -375,7 +375,7 @@ Sample:
 
 ## 9. MergeToken
 
-Table `AllPlay-MergeTokens-<Stage>`. Proves that the account now signing in owned a guest identity. The client requests a token while still a guest, signs in, then redeems the token as the account (`authn-authz.md` Section 6).
+Table `ChatterPlay-MergeTokens-<Stage>`. Proves that the account now signing in owned a guest identity. The client requests a token while still a guest, signs in, then redeems the token as the account (`authn-authz.md` Section 6).
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -411,7 +411,7 @@ The merge service runs the data moves as an ordered list of steps: seats, prefer
 
 ## 10. RateLimitCounter
 
-Table `AllPlay-RateLimits-<Stage>`. Fixed-window counters that cap Bedrock spend per player.
+Table `ChatterPlay-RateLimits-<Stage>`. Fixed-window counters that cap Bedrock spend per player.
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -431,7 +431,7 @@ Sample:
 
 ## 11. MetricRollup
 
-Table `AllPlay-MetricRollups-<Stage>`. Daily aggregates read by the /admin metrics page.
+Table `ChatterPlay-MetricRollups-<Stage>`. Daily aggregates read by the /admin metrics page.
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -443,7 +443,7 @@ The /admin page reads a date range with one `Query` (`period BETWEEN :from AND :
 Two writers fill each day's item:
 
 1. Live counters. The decision and session services `ADD` to the current day's item as events happen: decision counts by outcome and failure class, LLM token totals, game starts, wins and abandons, and latency histogram buckets.
-2. The daily rollup job. An EventBridge Scheduler rule runs at 00:15 UTC, scans `AllPlay-Players-<Stage>` once (projection: `kind`, `status`, `lastActiveAt`, `createdAt`) and writes `totalPlayers`, `totalAccounts`, `totalGuests`, `activePlayers30d`, `newPlayers` for the previous day. It then computes `p50` and `p95` latency from the histogram buckets.
+2. The daily rollup job. An EventBridge Scheduler rule runs at 00:15 UTC, scans `ChatterPlay-Players-<Stage>` once (projection: `kind`, `status`, `lastActiveAt`, `createdAt`) and writes `totalPlayers`, `totalAccounts`, `totalGuests`, `activePlayers30d`, `newPlayers` for the previous day. It then computes `p50` and `p95` latency from the histogram buckets.
 
 Latency histogram bucket upper bounds (milliseconds): 250, 500, 750, 1000, 1500, 2000, 3000, 5000, and an overflow bucket. Six histograms are kept, each as `<name>Buckets` with `<name>P50Ms` and `<name>P95Ms`: `clientLatency` (end of speech to proposal shown, the "round trip for a move request" key metric), `serverLatency`, `llmLatency`, `transcribeLatency`, `pollyLatency` and `moveLatency` (`productionalization.md` Section 7).
 
@@ -485,7 +485,7 @@ Sample:
 
 ## 12. GameDefinition
 
-Table `AllPlay-GameDefinitions-<Stage>`, provisioned in the Game Building phase. Holds community-built rules documents in the same format as core rules documents (`game-engine.md` Section 4). Core games never live here.
+Table `ChatterPlay-GameDefinitions-<Stage>`, provisioned in the Game Building phase. Holds community-built rules documents in the same format as core rules documents (`game-engine.md` Section 4). Core games never live here.
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -521,7 +521,7 @@ Sample:
 
 ## 14. SystemFlag
 
-Table `AllPlay-SystemFlags-<Stage>`. Stage-wide switches read by every API bundle.
+Table `ChatterPlay-SystemFlags-<Stage>`. Stage-wide switches read by every API bundle.
 
 | Key | Attribute | Type |
 |---|---|---|
@@ -565,7 +565,7 @@ Status as of 2026-11-22.
 | Leg | Status | Notes |
 |---|---|---|
 | DM-1 | Done | `Players` (with `ByEmail` and the guest `ttl`) and `Preferences` tables in the stateful stack; `models/player.ts`, `models/preference.ts`; in-memory and DynamoDB DAOs. Unit tests run the shared contracts against memory and check the DynamoDB DAOs' commands against a stubbed client. The same contracts run against the Test stage's tables in the pipeline's verification step, which may write to Test only |
-| DM-2 | Done | `AllPlay-MergeTokens-<Stage>` (`tokenHash`, TTL `ttl`), `models/mergeToken.ts`, in-memory and DynamoDB DAOs on a shared contract run in unit tests and against Test, and `service/player/mergeService.ts`: token issue (32 random bytes, SHA-256 stored), redemption, the guest merge and the account merge, with idempotency tests. Seat and stats steps wait on DM-3 |
-| DM-3 | Done | `AllPlay-GameSessions-<Stage>`, `AllPlay-SeatAssignments-<Stage>` (with `ByPlayerGame`) and `AllPlay-PlayerStats-<Stage>`, each with the guest `ttl`; `models/playerStats.ts`; in-memory DAOs over one shared store and DynamoDB DAOs, on one contract run in unit tests and against Test. Start and end are `TransactWriteItems`; the stats fold, the merge (seats, then preferences, then stats) and the deletion are in `service/gameSession/`. The local server keeps in-memory storage. Known limit: a guest item's `ttl` moves only when that item is written, not with `lastActionAt` |
-| DM-4 | Done | `AllPlay-RateLimits-<Stage>` (`counterKey`, TTL `ttl`), `models/rateLimitCounter.ts`, in-memory and DynamoDB DAOs on one contract run in unit tests and against Test. One conditional `ADD` per window checks and counts |
-| DM-5 | Done | `AllPlay-MetricRollups-<Stage>`, `models/metricRollup.ts`, in-memory and DynamoDB DAOs on one contract (unit tests, and Test on the day 2000-01-01). Live counters come from the session service (starts, wins, abandons) and the turn log (turns, outcomes, failure classes, model calls, tokens, latency buckets); a failed counter write is logged and never fails the request. `ChatterPlay-MetricsRollup-<Stage>` runs at 00:15 UTC through EventBridge Scheduler (3 retries, a dead-letter queue), scans `Players` once and writes the totals and the p50 and p95 latencies, with alarms on its errors and its dead letters. The local server keeps no counters |
+| DM-2 | Done | `ChatterPlay-MergeTokens-<Stage>` (`tokenHash`, TTL `ttl`), `models/mergeToken.ts`, in-memory and DynamoDB DAOs on a shared contract run in unit tests and against Test, and `service/player/mergeService.ts`: token issue (32 random bytes, SHA-256 stored), redemption, the guest merge and the account merge, with idempotency tests. Seat and stats steps wait on DM-3 |
+| DM-3 | Done | `ChatterPlay-GameSessions-<Stage>`, `ChatterPlay-SeatAssignments-<Stage>` (with `ByPlayerGame`) and `ChatterPlay-PlayerStats-<Stage>`, each with the guest `ttl`; `models/playerStats.ts`; in-memory DAOs over one shared store and DynamoDB DAOs, on one contract run in unit tests and against Test. Start and end are `TransactWriteItems`; the stats fold, the merge (seats, then preferences, then stats) and the deletion are in `service/gameSession/`. The local server keeps in-memory storage. Known limit: a guest item's `ttl` moves only when that item is written, not with `lastActionAt` |
+| DM-4 | Done | `ChatterPlay-RateLimits-<Stage>` (`counterKey`, TTL `ttl`), `models/rateLimitCounter.ts`, in-memory and DynamoDB DAOs on one contract run in unit tests and against Test. One conditional `ADD` per window checks and counts |
+| DM-5 | Done | `ChatterPlay-MetricRollups-<Stage>`, `models/metricRollup.ts`, in-memory and DynamoDB DAOs on one contract (unit tests, and Test on the day 2000-01-01). Live counters come from the session service (starts, wins, abandons) and the turn log (turns, outcomes, failure classes, model calls, tokens, latency buckets); a failed counter write is logged and never fails the request. `ChatterPlay-MetricsRollup-<Stage>` runs at 00:15 UTC through EventBridge Scheduler (3 retries, a dead-letter queue), scans `Players` once and writes the totals and the p50 and p95 latencies, with alarms on its errors and its dead letters. The local server keeps no counters |

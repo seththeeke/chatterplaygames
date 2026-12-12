@@ -121,7 +121,7 @@ export class ChatterPlayUserPool extends Construct {
     }
     this.domain = this.userPool.addDomain("Domain", {
       cognitoDomain: {
-        domainPrefix: `allplay-${props.stage.toLowerCase()}-${props.domainSuffix}`,
+        domainPrefix: `chatterplay-${props.stage.toLowerCase()}-${props.domainSuffix}`,
       },
       managedLoginVersion: ManagedLoginVersion.CLASSIC_HOSTED_UI,
     });

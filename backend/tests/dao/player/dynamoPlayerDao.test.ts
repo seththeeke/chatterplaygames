@@ -4,7 +4,7 @@ import { PlayerExistsError, PlayerMissingError } from "../../../src/dao/player/p
 import { conditionalCheckFailed, stubDynamo } from "../dynamoStub";
 import { account, guest } from "./playerDaoContract";
 
-const TABLE = "AllPlay-Players-Test";
+const TABLE = "ChatterPlay-Players-Test";
 const AT = "2026-11-21T12:00:00.000Z";
 
 describe("DynamoPlayerDao", () => {
@@ -173,7 +173,7 @@ describe("DynamoPlayerDao", () => {
       conditionalCheckFailed(),
       new Error("throttled"),
     );
-    const dao = createDynamoPlayerDao("AllPlay-Players-Test", stub);
+    const dao = createDynamoPlayerDao("ChatterPlay-Players-Test", stub);
     expect(await dao.countGame("GUEST#g-1", day, 5, AT, seed)).toEqual({ ...day, count: 3 });
     expect(stub.sent[0]?.input).toMatchObject({
       UpdateExpression: "SET #gp.#c = #gp.#c + :one, updatedAt = :at",

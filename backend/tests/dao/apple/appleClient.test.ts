@@ -133,7 +133,7 @@ describe("federation secret reader", () => {
       applePrivateKeyPem: "pem",
       googleClientId: "PENDING",
     });
-    const read = createFederationSecretReader("allplay/test/federation", ready);
+    const read = createFederationSecretReader("chatterplay/test/federation", ready);
     expect(await read()).toEqual({
       servicesId: "s",
       teamId: "t",

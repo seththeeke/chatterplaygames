@@ -22,7 +22,7 @@ describe("in-memory metric rollups", () => {
 describe("DynamoMetricRollupDao", () => {
   it("creates the day once, then adds inside its maps", async () => {
     const stub = stubDynamo(conditionalCheckFailed(), {}, {}, {}, {});
-    const dao = createDynamoMetricRollupDao("AllPlay-MetricRollups-Test", stub);
+    const dao = createDynamoMetricRollupDao("ChatterPlay-MetricRollups-Test", stub);
     const at = "2026-11-22T10:00:00.000Z";
     await dao.add(
       "2026-11-22",
@@ -49,7 +49,7 @@ describe("DynamoMetricRollupDao", () => {
       ConditionExpression: "attribute_not_exists(#p)",
     });
     expect(stub.sent[1]?.input).toEqual({
-      TableName: "AllPlay-MetricRollups-Test",
+      TableName: "ChatterPlay-MetricRollups-Test",
       Key: { rollupType: "DAY", period: "2026-11-22" },
       UpdateExpression: "ADD #decisions :v1, #gamesWon.#k2 :v3 SET #updated = :at",
       ExpressionAttributeNames: {

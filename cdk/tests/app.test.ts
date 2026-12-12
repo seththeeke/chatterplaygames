@@ -51,8 +51,8 @@ describe("buildApp", () => {
     }
     expect(assembly.stacks.map((stack) => stack.stackName)).toEqual(["ChatterPlayPipeline"]);
     expect(stages[0]?.synth().stacks.map((stack) => stack.stackName)).toEqual([
-      "AllPlayStateful-Test",
-      "AllPlayApp-Test",
+      "ChatterPlayStateful-Test",
+      "ChatterPlayApp-Test",
     ]);
   });
 

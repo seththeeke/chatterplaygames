@@ -129,17 +129,17 @@ export function cognitoTestSetup(testConfig) {
   };
 }
 
-/** Reads the Test web URL from the AllPlayApp-Test stack outputs and fetches its config.json. */
+/** Reads the Test web URL from the ChatterPlayApp-Test stack outputs and fetches its config.json. */
 async function fetchTestConfig() {
   const outputs = JSON.parse(
     execFileSync(
       "aws",
-      ["cloudformation", "describe-stacks", "--stack-name", "AllPlayApp-Test", "--query", "Stacks[0].Outputs", "--output", "json", "--profile", PROFILE, "--region", "us-east-1"],
+      ["cloudformation", "describe-stacks", "--stack-name", "ChatterPlayApp-Test", "--query", "Stacks[0].Outputs", "--output", "json", "--profile", PROFILE, "--region", "us-east-1"],
       { encoding: "utf8" },
     ),
   );
   const webUrl = outputs.find((output) => output.OutputKey === "WebUrl")?.OutputValue;
-  if (webUrl === undefined) throw new Error("AllPlayApp-Test has no WebUrl output.");
+  if (webUrl === undefined) throw new Error("ChatterPlayApp-Test has no WebUrl output.");
   return (await fetch(`${webUrl}/config.json`)).json();
 }
 

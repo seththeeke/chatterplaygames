@@ -3,7 +3,7 @@ import { PreferenceSchema, PreferenceValuesSchema, type Preference } from "../..
 import { documentClient, updateExpression, type DocumentSender } from "../dynamo";
 import type { PreferenceDao } from "./preferenceDao";
 
-/** PreferenceDao over the `AllPlay-Preferences-<Stage>` table (data-model.md section 5). */
+/** PreferenceDao over the `ChatterPlay-Preferences-<Stage>` table (data-model.md section 5). */
 export function createDynamoPreferenceDao(
   tableName: string,
   client: DocumentSender = documentClient(),

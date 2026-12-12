@@ -106,7 +106,7 @@ describe("createServices", () => {
       userPoolId: "us-east-1_pool",
       userPoolClientId: "client",
       identityPoolId: "us-east-1:pool",
-      oauthDomain: "allplay-test-x.auth.us-east-1.amazoncognito.com",
+      oauthDomain: "chatterplay-test-x.auth.us-east-1.amazoncognito.com",
       localAuth: "COGNITO_TEST",
     });
     expect(local.player.providers).toEqual([]);
@@ -127,7 +127,7 @@ describe("createServices", () => {
       userPoolId: "us-east-1_pool",
       userPoolClientId: "client",
       identityPoolId: "us-east-1:pool",
-      oauthDomain: "allplay-test-x.auth.us-east-1.amazoncognito.com",
+      oauthDomain: "chatterplay-test-x.auth.us-east-1.amazoncognito.com",
       speechInput: "TRANSCRIBE",
       speechOutput: "POLLY",
       vocabularyName: "chatterplay-vocabulary-test",

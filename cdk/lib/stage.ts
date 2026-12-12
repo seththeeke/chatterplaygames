@@ -1,7 +1,7 @@
 import { Stage, Tags, type Stack, type StageProps } from "aws-cdk-lib";
 import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 import type { Construct } from "constructs";
-import { PROJECT_NAME, resourceName, stackName, tableName, type StageName } from "./config";
+import { PROJECT_NAME, resourceName, stackName, type StageName } from "./config";
 
 /**
  * A permission the stage's verification step needs, built in the pipeline's
@@ -50,15 +50,15 @@ export class ChatterPlayStage extends Stage {
     if (stage === "Test") {
       /* Each table with the indexes its tests query, named so the grant has no wildcard. */
       const tables: [string, string[]][] = [
-        [tableName("Players", stage), ["ByEmail"]],
-        [tableName("Preferences", stage), []],
-        [tableName("MergeTokens", stage), []],
-        [tableName("GameSessions", stage), []],
-        [tableName("SeatAssignments", stage), ["ByPlayerGame"]],
-        [tableName("PlayerStats", stage), []],
-        [tableName("RateLimits", stage), []],
-        [tableName("MetricRollups", stage), []],
-        [tableName("ConversationMessages", stage), []],
+        [resourceName("Players", stage), ["ByEmail"]],
+        [resourceName("Preferences", stage), []],
+        [resourceName("MergeTokens", stage), []],
+        [resourceName("GameSessions", stage), []],
+        [resourceName("SeatAssignments", stage), ["ByPlayerGame"]],
+        [resourceName("PlayerStats", stage), []],
+        [resourceName("RateLimits", stage), []],
+        [resourceName("MetricRollups", stage), []],
+        [resourceName("ConversationMessages", stage), []],
       ];
       /* The Test-only role that manages integration test accounts (ChatterPlayStatefulStack). */
       this.verifyGrants.push(
@@ -104,7 +104,7 @@ export class ChatterPlayStage extends Stage {
         const players = pipeline.formatArn({
           service: "dynamodb",
           resource: "table",
-          resourceName: tableName("Players", stage),
+          resourceName: resourceName("Players", stage),
         });
         return new PolicyStatement({
           actions: ["dynamodb:Scan"],

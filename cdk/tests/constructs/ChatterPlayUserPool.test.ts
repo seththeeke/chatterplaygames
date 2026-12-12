@@ -113,7 +113,7 @@ describe("User Pool", () => {
       stateful.hasResourceProperties("AWS::Cognito::UserPoolGroup", { GroupName, Precedence });
     }
     stateful.hasResourceProperties("AWS::Cognito::UserPoolDomain", {
-      Domain: "allplay-test-jbus19",
+      Domain: "chatterplay-test-jbus19",
       ManagedLoginVersion: 1,
     });
   });

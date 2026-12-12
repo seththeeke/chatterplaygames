@@ -3,7 +3,7 @@ import { createDynamoSystemFlagDao } from "../../../src/dao/systemFlag/dynamoSys
 import { stubDynamo } from "../dynamoStub";
 import { andonFlag } from "./systemFlagDaoContract";
 
-const TABLE = "AllPlay-SystemFlags-Test";
+const TABLE = "ChatterPlay-SystemFlags-Test";
 const AT = "2026-11-28T10:00:00.000Z";
 
 describe("DynamoSystemFlagDao", () => {

@@ -26,7 +26,7 @@ elif [[ "$LIMIT" != "DEFAULT" ]]; then
 fi
 
 REGION="us-east-1"
-TABLE="AllPlay-Players-${STAGE}"
+TABLE="ChatterPlay-Players-${STAGE}"
 NOW="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
 PLAYER_IDS=$(aws dynamodb query --profile allplays --region "$REGION" --table-name "$TABLE" \
   --index-name ByEmail --key-condition-expression "emailKey = :e" \

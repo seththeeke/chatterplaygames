@@ -22,7 +22,7 @@ export interface FederationSecretProps {
 }
 
 /**
- * The Google and Apple sign-in credentials for one stage, `allplay/<stage>/federation`.
+ * The Google and Apple sign-in credentials for one stage, `chatterplay/<stage>/federation`.
  * The stack creates it with placeholder values only; the owner sets the real
  * values in the console, so no credential is ever in the repository. The
  * placeholder template must never change: CloudFormation rewrites the secret's
@@ -35,7 +35,7 @@ export class FederationSecret extends Construct {
   constructor(scope: Construct, id: string, props: FederationSecretProps) {
     super(scope, id);
     const secret = new Secret(this, "Secret", {
-      secretName: `allplay/${props.stage.toLowerCase()}/federation`,
+      secretName: `chatterplay/${props.stage.toLowerCase()}/federation`,
       description:
         "Google and Apple sign-in credentials for Chatter Play Games. Set the values in the console; never commit them.",
       secretObjectValue: Object.fromEntries(

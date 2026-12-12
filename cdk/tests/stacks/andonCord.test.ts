@@ -62,8 +62,8 @@ describe("andon cord", () => {
     expect(cord?.Properties.Timeout).toBe(30);
     expect(cord?.Properties.Environment.Variables["STAGE"]).toBeUndefined();
     expect(JSON.parse(cord?.Properties.Environment.Variables["ANDON_TARGETS"] ?? "[]")).toEqual([
-      { stage: "Test", table: "AllPlay-SystemFlags-Test" },
-      { stage: "Prod", table: "AllPlay-SystemFlags-Prod" },
+      { stage: "Test", table: "ChatterPlay-SystemFlags-Test" },
+      { stage: "Prod", table: "ChatterPlay-SystemFlags-Prod" },
     ]);
   });
 
@@ -71,9 +71,9 @@ describe("andon cord", () => {
     const policies = Object.values(account.findResources("AWS::IAM::Policy")).map((policy) =>
       JSON.stringify(policy),
     );
-    const cordPolicy = policies.find((policy) => policy.includes("AllPlay-SystemFlags-Test"));
+    const cordPolicy = policies.find((policy) => policy.includes("ChatterPlay-SystemFlags-Test"));
     expect(cordPolicy).toBeDefined();
-    expect(cordPolicy).toContain("AllPlay-SystemFlags-Prod");
+    expect(cordPolicy).toContain("ChatterPlay-SystemFlags-Prod");
     expect(cordPolicy).toContain("dynamodb:UpdateItem");
     expect(cordPolicy).toContain("iam:PutRolePolicy");
     for (const stage of ["Test", "Prod"])
@@ -91,9 +91,9 @@ describe("andon flag in a stage", () => {
   const stateful = Template.fromStack(stage.stateful);
   const app = Template.fromStack(stage.app);
 
-  it("keeps the flags in AllPlay-SystemFlags-<Stage>, keyed by flagId", () => {
+  it("keeps the flags in ChatterPlay-SystemFlags-<Stage>, keyed by flagId", () => {
     stateful.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-SystemFlags-Prod",
+      TableName: "ChatterPlay-SystemFlags-Prod",
       KeySchema: [{ AttributeName: "flagId", KeyType: "HASH" }],
     });
   });

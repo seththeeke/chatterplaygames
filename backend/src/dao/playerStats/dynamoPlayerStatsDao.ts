@@ -25,7 +25,7 @@ export function statsPut(tableName: string, write: StatsWrite): Record<string, u
   };
 }
 
-/** PlayerStatsDao over `AllPlay-PlayerStats-<Stage>` (data-model.md section 8). */
+/** PlayerStatsDao over `ChatterPlay-PlayerStats-<Stage>` (data-model.md section 8). */
 export function createDynamoPlayerStatsDao(
   tableName: string,
   client: DocumentSender = documentClient(),

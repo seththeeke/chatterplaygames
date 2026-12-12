@@ -10,9 +10,9 @@ import { cancelled, conditionalCheckFailed, stubDynamo } from "../dynamoStub";
 import { sampleSeat, sampleSession, sampleStats } from "./gameSessionDaoContract";
 
 const TABLES = {
-  sessions: "AllPlay-GameSessions-Test",
-  seats: "AllPlay-SeatAssignments-Test",
-  stats: "AllPlay-PlayerStats-Test",
+  sessions: "ChatterPlay-GameSessions-Test",
+  seats: "ChatterPlay-SeatAssignments-Test",
+  stats: "ChatterPlay-PlayerStats-Test",
 };
 const session = sampleSession("s1");
 const seat = sampleSeat(session);

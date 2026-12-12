@@ -28,7 +28,7 @@ function fromItem(item: Record<string, unknown>): GameSession {
 }
 
 /**
- * GameSessionDao over `AllPlay-GameSessions-<Stage>`. A move is one
+ * GameSessionDao over `ChatterPlay-GameSessions-<Stage>`. A move is one
  * conditional put; starting and ending a session are transactions with the
  * seats and stats tables (data-model.md sections 6 to 8).
  */

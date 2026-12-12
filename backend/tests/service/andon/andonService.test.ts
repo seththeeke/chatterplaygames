@@ -69,8 +69,8 @@ describe("andon service", () => {
     expect(createDeployedAndonService({})).toHaveProperty("state");
     const stages = andonStagesFrom({
       ANDON_TARGETS: JSON.stringify([
-        { stage: "Test", table: "AllPlay-SystemFlags-Test" },
-        { stage: "Prod", table: "AllPlay-SystemFlags-Prod" },
+        { stage: "Test", table: "ChatterPlay-SystemFlags-Test" },
+        { stage: "Prod", table: "ChatterPlay-SystemFlags-Prod" },
       ]),
     });
     expect(stages.map((entry) => entry.stage)).toEqual(["Test", "Prod"]);

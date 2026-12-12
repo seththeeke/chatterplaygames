@@ -27,7 +27,7 @@ describe("ChatterPlayTable", () => {
       DeletionPolicy: "Retain",
       UpdateReplacePolicy: "Retain",
       Properties: Match.objectLike({
-        TableName: "AllPlay-Players-Test",
+        TableName: "ChatterPlay-Players-Test",
         BillingMode: "PAY_PER_REQUEST",
         KeySchema: [{ AttributeName: "playerId", KeyType: "HASH" }],
         AttributeDefinitions: [{ AttributeName: "playerId", AttributeType: "S" }],
@@ -50,7 +50,7 @@ describe("ChatterPlayTable", () => {
   it("enables point-in-time recovery and deletion protection in Prod", () => {
     const { template } = synth("Prod");
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-Players-Prod",
+      TableName: "ChatterPlay-Players-Prod",
       Replicas: [
         Match.objectLike({
           DeletionProtectionEnabled: true,
@@ -82,7 +82,7 @@ describe("ChatterPlayTable", () => {
       ],
     });
     template.hasResourceProperties("AWS::DynamoDB::GlobalTable", {
-      TableName: "AllPlay-Decisions-Test",
+      TableName: "ChatterPlay-Decisions-Test",
       KeySchema: [
         { AttributeName: "playerId", KeyType: "HASH" },
         { AttributeName: "createdAt", KeyType: "RANGE" },

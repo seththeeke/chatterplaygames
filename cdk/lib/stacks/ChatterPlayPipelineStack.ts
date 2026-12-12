@@ -19,14 +19,7 @@ import {
 } from "aws-cdk-lib/pipelines";
 import type { Construct } from "constructs";
 import { acknowledgeGenerated } from "../nag";
-import {
-  PROJECT_NAME,
-  resourceName,
-  STAGE_NAMES,
-  STAGE_SETTINGS,
-  tableName,
-  type StageName,
-} from "../config";
+import { PROJECT_NAME, resourceName, STAGE_NAMES, STAGE_SETTINGS, type StageName } from "../config";
 import { ChatterPlayStage } from "../stage";
 
 export interface ChatterPlayPipelineStackProps extends StackProps {
@@ -263,7 +256,7 @@ export class ChatterPlayPipelineStack extends Stack {
       timeout: Duration.seconds(30),
       environment: {
         ANDON_TARGETS: JSON.stringify(
-          STAGE_NAMES.map((stage) => ({ stage, table: tableName("SystemFlags", stage) })),
+          STAGE_NAMES.map((stage) => ({ stage, table: resourceName("SystemFlags", stage) })),
         ),
       },
     });
@@ -274,7 +267,7 @@ export class ChatterPlayPipelineStack extends Stack {
           this.formatArn({
             service: "dynamodb",
             resource: "table",
-            resourceName: tableName("SystemFlags", stage),
+            resourceName: resourceName("SystemFlags", stage),
           }),
         ),
       }),

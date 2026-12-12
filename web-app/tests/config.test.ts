@@ -29,7 +29,7 @@ describe("loadConfig", () => {
       userPoolId: "us-east-1_example",
       userPoolClientId: "client",
       identityPoolId: "us-east-1:pool",
-      oauthDomain: "allplay-test-000000000000.auth.us-east-1.amazoncognito.com",
+      oauthDomain: "chatterplay-test-000000000000.auth.us-east-1.amazoncognito.com",
       transcribeVocabularyName: "chatterplay-vocabulary-test",
     };
     await expect(loadConfig(respond(live))).resolves.toEqual(live);

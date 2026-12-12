@@ -233,7 +233,7 @@ describe("game counters", () => {
       gamesStarted: { "spider-solitaire": 1 },
       gamesAbandoned: { "spider-solitaire": 1 },
     });
-    const env = { METRIC_ROLLUPS_TABLE: "AllPlay-MetricRollups-Test" };
+    const env = { METRIC_ROLLUPS_TABLE: "ChatterPlay-MetricRollups-Test" };
     expect(typeof createDeployedGameSessionService(repository, env).start).toBe("function");
     expect(typeof createDeployedDecisionService(createLogger({ write: vi.fn() }), env).decide).toBe(
       "function",

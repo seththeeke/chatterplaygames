@@ -35,7 +35,7 @@ How the `allplays` AWS account was prepared for the Chatter Play Games pipeline 
 
    Transcribe streaming and Polly need no request; they worked on the account's defaults.
 
-7. Google and Apple sign-in credentials (`authn-authz.md` Section 3.1). The stateful stack creates `allplay/test/federation` and `allplay/prod/federation` with every field `PENDING`. Once the credentials exist, open each secret in the Secrets Manager console (US East, N. Virginia), choose Retrieve secret value, Edit, and replace the six values:
+7. Google and Apple sign-in credentials (`authn-authz.md` Section 3.1). The stateful stack creates `chatterplay/test/federation` and `chatterplay/prod/federation` with every field `PENDING`. Once the credentials exist, open each secret in the Secrets Manager console (US East, N. Virginia), choose Retrieve secret value, Edit, and replace the six values:
 
    | Field | Where it comes from |
    |---|---|
@@ -76,12 +76,12 @@ How the `allplays` AWS account was prepared for the Chatter Play Games pipeline 
   npx cdk deploy "ChatterPlayPipeline/Test/*" --profile allplays --require-approval never
   ```
 
-- Each stage's outputs `ApiUrl` and `WebUrl` are on the `AllPlayApp-<Stage>` stack. The site's `/health` page calls `GET /v1/health` on `ApiUrl`.
+- Each stage's outputs `ApiUrl` and `WebUrl` are on the `ChatterPlayApp-<Stage>` stack. The site's `/health` page calls `GET /v1/health` on `ApiUrl`.
 
 - A stack that failed on first creation is left in `ROLLBACK_COMPLETE` and must be deleted before the next deploy:
 
   ```
-  aws cloudformation delete-stack --stack-name AllPlayApp-Test --profile allplays --region us-east-1
+  aws cloudformation delete-stack --stack-name ChatterPlayApp-Test --profile allplays --region us-east-1
   ```
 
 ## 4. Recorded green run (SK-3)
@@ -104,27 +104,10 @@ What the first runs taught:
 
 ## 5. Rebrand cutover (RB-1)
 
-The pipeline stack was `AllPlayPipeline` before the rebrand. A stack cannot be renamed, so the new one is deployed beside it and the old one is deleted. No table, User Pool, Identity Pool or app client is replaced. Run these in order, after the rebrand commit is on `main`:
+The stacks named `AllPlay*` were replaced on 2026-12-12 by new stacks named `ChatterPlay*`, with empty tables and new User Pools. No data was carried over. The order, which keeps the old site up until the new one is verified:
 
-1. Copy the connection ARN to its new parameter:
-
-   ```
-   aws ssm put-parameter --name /chatterplay/github-connection-arn --type String --value <connection-arn> --profile allplays --region us-east-1
-   ```
-
-2. Check that the andon cord is released in both stages. The Identity Pool roles are replaced, and a deny policy on the old roles does not carry over.
-
-3. Deploy `ChatterPlayPipeline` as in Section 2. The new pipeline starts by itself when it is created and deploys Test, then Prod.
-
-4. Confirm the `ChatterPlay-Alerts` email subscription. Alarms reach no one until it is confirmed.
-
-5. When Prod verification passes, delete the old pipeline stack and the old parameter:
-
-   ```
-   aws cloudformation delete-stack --stack-name AllPlayPipeline --profile allplays --region us-east-1
-   aws ssm delete-parameter --name /allplay/github-connection-arn --profile allplays --region us-east-1
-   ```
-
-Until step 3, a scheduled run of the old pipeline stops at its UpdatePipeline step, because the new code has no `AllPlayPipeline` stack. Nothing is deployed and the alert email is sent.
-
-Renaming a Lambda deletes its old log group. The turn log (`DecisionApi`, 30 days) starts empty in both stages.
+1. Copy the connection ARN to `/chatterplay/github-connection-arn`.
+2. Deploy `ChatterPlayPipeline` as in Section 2. It deploys and verifies Test, then Prod.
+3. Confirm the `ChatterPlay-Alerts` email subscription.
+4. Delete the stacks `AllPlayPipeline`, `AllPlayApp-<Stage>` and `AllPlayStateful-<Stage>`, after turning off termination protection on `AllPlayStateful-Prod`.
+5. Delete what those stacks retain: the `AllPlay-*` tables and `AllPlay-Users-<Stage>` pools (deletion protection off first in Prod), the `AllPlay_Identities_<Stage>` pools, the `allplay/<stage>/federation` secrets, and the old SSM parameter.

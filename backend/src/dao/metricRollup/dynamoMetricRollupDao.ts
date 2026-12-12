@@ -15,7 +15,7 @@ import {
 import type { MetricRollupDao } from "./metricRollupDao";
 
 /**
- * MetricRollupDao over `AllPlay-MetricRollups-<Stage>` (data-model.md
+ * MetricRollupDao over `ChatterPlay-MetricRollups-<Stage>` (data-model.md
  * section 11). DynamoDB cannot `ADD` inside a map that does not exist, so a
  * container writes each day empty once (conditionally) before its first add.
  */

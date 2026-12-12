@@ -3,7 +3,7 @@ import { SystemFlagSchema } from "../../models/systemFlag";
 import { documentClient, updateExpression, type DocumentSender } from "../dynamo";
 import type { SystemFlagDao } from "./systemFlagDao";
 
-/** SystemFlagDao over `AllPlay-SystemFlags-<Stage>` (data-model.md section 14). */
+/** SystemFlagDao over `ChatterPlay-SystemFlags-<Stage>` (data-model.md section 14). */
 export function createDynamoSystemFlagDao(
   tableName: string,
   client: DocumentSender = documentClient(),
