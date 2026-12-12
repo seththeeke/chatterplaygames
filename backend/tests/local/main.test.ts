@@ -9,7 +9,10 @@ describe("startLocalServer", () => {
 
   it("listens on the configured port and logs the providers", async () => {
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
-    const server = await startLocalServer({ ALLPLAY_PRESET: "continuous-integration", PORT: "0" });
+    const server = await startLocalServer({
+      CHATTERPLAY_PRESET: "continuous-integration",
+      PORT: "0",
+    });
     expect(server.listening).toBe(true);
     server.close();
   });
@@ -17,7 +20,7 @@ describe("startLocalServer", () => {
   it("starts from the npm script entry", async () => {
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
     const env = process.env;
-    process.env = { ...env, ALLPLAY_PRESET: "continuous-integration", PORT: "0" };
+    process.env = { ...env, CHATTERPLAY_PRESET: "continuous-integration", PORT: "0" };
     try {
       await import("../../src/local/start");
     } finally {

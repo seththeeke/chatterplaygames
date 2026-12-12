@@ -7,7 +7,7 @@ export function andonFlag(pulled: boolean, at: string, changedBy?: string): Syst
   return {
     flagId: "ANDON",
     isAndonCordPulled: pulled,
-    reason: pulled ? "AllPlay-Polly" : "Released by an admin",
+    reason: pulled ? "ChatterPlay-Polly" : "Released by an admin",
     pulledBy: changedBy === undefined ? "BUDGET" : "ADMIN",
     changedAt: at,
     ...(changedBy === undefined ? {} : { changedBy }),

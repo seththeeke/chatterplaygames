@@ -32,7 +32,7 @@ describe("router andon check", () => {
     expect(stopped.statusCode).toBe(500);
     expect(JSON.parse(stopped.body)).toEqual({
       code: "ANDON_CORD_PULLED",
-      message: "All Play is paused right now. Please try again later.",
+      message: "Chatter Play Games is paused right now. Please try again later.",
     });
     expect((await router(asGuest("GET /v1/free"))).statusCode).toBe(200);
     pulled = false;

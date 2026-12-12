@@ -9,14 +9,14 @@ const SnsEventSchema = z.object({
     .min(1),
 });
 
-/** The budget named in a notification, such as `AllPlay-Transcribe`. */
+/** The budget named in a notification, such as `ChatterPlay-Transcribe`. */
 export function budgetName(message: string): string {
   return /Budget Name:\s*(\S+)/.exec(message)?.[1] ?? "AWS Budgets";
 }
 
 /**
- * Handler of `AllPlay-AndonCord` (productionalization.md section 4.2): every
- * notification on `AllPlay-Andon` pulls the cord in every stage. One stage
+ * Handler of `ChatterPlay-AndonCord` (productionalization.md section 4.2): every
+ * notification on `ChatterPlay-Andon` pulls the cord in every stage. One stage
  * failing does not stop the others; the failure is rethrown afterwards so
  * SNS retries the delivery.
  */

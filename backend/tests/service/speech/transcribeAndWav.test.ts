@@ -93,7 +93,7 @@ describe("Transcribe", () => {
       {},
     ]);
     const transcribe = createTranscribe(
-      { region: "us-east-1", vocabularyName: "allplay-vocabulary-local" },
+      { region: "us-east-1", vocabularyName: "chatterplay-vocabulary-local" },
       t.stub,
     );
     expect(transcribe.transcriptSource).toBe("TRANSCRIBE");
@@ -109,7 +109,7 @@ describe("Transcribe", () => {
       MediaSampleRateHertz: 16000,
       EnablePartialResultsStabilization: true,
       PartialResultsStability: "high",
-      VocabularyName: "allplay-vocabulary-local",
+      VocabularyName: "chatterplay-vocabulary-local",
     });
     const plain = api([]);
     expect(

@@ -1,20 +1,20 @@
 # Bootstrap Runbook
 
-How the `allplays` AWS account was prepared for the All Play pipeline (`cdk-stacks.md` Section 10). Every command uses the `allplays` profile in `us-east-1`. Run CDK commands from `cdk/`.
+How the `allplays` AWS account was prepared for the Chatter Play Games pipeline (`cdk-stacks.md` Section 10). Every command uses the `allplays` profile in `us-east-1`. Run CDK commands from `cdk/`.
 
 ## 1. One-time account steps
 
 1. Bootstrap CDK:
 
    ```
-   npx cdk bootstrap --profile allplays --tags Project=AllPlay
+   npx cdk bootstrap --profile allplays --tags Project=ChatterPlay
    ```
 
 2. Create the GitHub connection and store its ARN in SSM, so the public repository never holds the account id:
 
    ```
    aws codeconnections create-connection --provider-type GitHub --connection-name AllPlay-GitHub --profile allplays --region us-east-1
-   aws ssm put-parameter --name /allplay/github-connection-arn --type String --value <connection-arn> --profile allplays --region us-east-1
+   aws ssm put-parameter --name /chatterplay/github-connection-arn --type String --value <connection-arn> --profile allplays --region us-east-1
    ```
 
 3. Authorize the connection by hand: AWS console, Developer Tools, Settings, Connections, `AllPlay-GitHub`, Update pending connection, then install the AWS Connector for GitHub app on the `seththeeke/allplay` repository. The connection status must read Available.
@@ -57,23 +57,23 @@ How the `allplays` AWS account was prepared for the All Play pipeline (`cdk-stac
 2. Deploy the pipeline stack. After this, the pipeline deploys itself and both stages:
 
    ```
-   npx cdk deploy AllPlayPipeline --profile allplays --require-approval never
+   npx cdk deploy ChatterPlayPipeline --profile allplays --require-approval never
    ```
 
-3. Confirm the `AllPlay-Alerts` email subscription from the link AWS sends to the alert address (`ALERT_EMAIL` in `cdk/lib/stacks/AllPlayPipelineStack.ts`).
+3. Confirm the `ChatterPlay-Alerts` email subscription from the link AWS sends to the alert address (`ALERT_EMAIL` in `cdk/lib/stacks/ChatterPlayPipelineStack.ts`).
 
 ## 3. Operating the pipeline
 
 - Pushes do not start the pipeline. It runs daily at 10:00 UTC, or on demand:
 
   ```
-  aws codepipeline start-pipeline-execution --name AllPlay --profile allplays --region us-east-1
+  aws codepipeline start-pipeline-execution --name ChatterPlay --profile allplays --region us-east-1
   ```
 
 - A stage can be deployed by hand while debugging (the pipeline remains the normal path):
 
   ```
-  npx cdk deploy "AllPlayPipeline/Test/*" --profile allplays --require-approval never
+  npx cdk deploy "ChatterPlayPipeline/Test/*" --profile allplays --require-approval never
   ```
 
 - Each stage's outputs `ApiUrl` and `WebUrl` are on the `AllPlayApp-<Stage>` stack. The site's `/health` page calls `GET /v1/health` on `ApiUrl`.
@@ -99,3 +99,30 @@ What the first runs taught:
 2. A new account starts with 0 concurrent CodeBuild builds (step 1.5). The increase was applied while its Support case was still open.
 3. The CodeConnections source is a zip without `.git`, so repository checks must not depend on git. `scripts/repo-files.mjs` falls back to walking the tree.
 4. A stack that fails on first create is left in `ROLLBACK_COMPLETE` and must be deleted before the next deploy.
+
+## 5. Rebrand cutover (RB-1)
+
+The pipeline stack was `AllPlayPipeline` before the rebrand. A stack cannot be renamed, so the new one is deployed beside it and the old one is deleted. No table, User Pool, Identity Pool or app client is replaced. Run these in order, after the rebrand commit is on `main`:
+
+1. Copy the connection ARN to its new parameter:
+
+   ```
+   aws ssm put-parameter --name /chatterplay/github-connection-arn --type String --value <connection-arn> --profile allplays --region us-east-1
+   ```
+
+2. Check that the andon cord is released in both stages. The Identity Pool roles are replaced, and a deny policy on the old roles does not carry over.
+
+3. Deploy `ChatterPlayPipeline` as in Section 2. The new pipeline starts by itself when it is created and deploys Test, then Prod.
+
+4. Confirm the `ChatterPlay-Alerts` email subscription. Alarms reach no one until it is confirmed.
+
+5. When Prod verification passes, delete the old pipeline stack and the old parameter:
+
+   ```
+   aws cloudformation delete-stack --stack-name AllPlayPipeline --profile allplays --region us-east-1
+   aws ssm delete-parameter --name /allplay/github-connection-arn --profile allplays --region us-east-1
+   ```
+
+Until step 3, a scheduled run of the old pipeline stops at its UpdatePipeline step, because the new code has no `AllPlayPipeline` stack. Nothing is deployed and the alert email is sent.
+
+Renaming a Lambda deletes its old log group. The turn log (`DecisionApi`, 30 days) starts empty in both stages.

@@ -9,28 +9,28 @@ export interface RenderedEmail {
 
 const COPY: Record<EmailKind, { subject: string; heading: string; body: string }> = {
   SIGN_UP: {
-    subject: "Your All Play code",
-    heading: "Welcome to All Play",
+    subject: "Your Chatter Play Games code",
+    heading: "Welcome to Chatter Play Games",
     body: "Enter this code to finish creating your account.",
   },
   RESEND_CODE: {
-    subject: "Your All Play code",
+    subject: "Your Chatter Play Games code",
     heading: "Here is a new code",
     body: "Enter this code to finish creating your account.",
   },
   FORGOT_PASSWORD: {
-    subject: "Reset your All Play password",
+    subject: "Reset your Chatter Play Games password",
     heading: "Reset your password",
     body: "Enter this code to choose a new password. If you did not ask for this, you can ignore this email.",
   },
   VERIFY_ATTRIBUTE: {
-    subject: "Confirm your All Play email",
+    subject: "Confirm your Chatter Play Games email",
     heading: "Confirm your email",
     body: "Enter this code to confirm your email address.",
   },
   ADMIN_CREATE_USER: {
-    subject: "You are invited to play All Play",
-    heading: "You are invited to play All Play",
+    subject: "You are invited to play Chatter Play Games",
+    heading: "You are invited to play Chatter Play Games",
     body: "Sign in with this email and the temporary password below, then choose your own password.",
   },
 };
@@ -53,7 +53,7 @@ export function renderEmail(kind: EmailKind, code: string, username?: string): R
     `<p style="font-size:22px;margin:0 0 16px">${copy.body}</p>`,
     user,
     `<p style="font-size:32px;font-weight:bold;letter-spacing:4px;margin:0 0 24px">${code}</p>`,
-    '<p style="font-size:18px;color:#444444;margin:0">All Play: games you can play with your voice.</p>',
+    '<p style="font-size:18px;color:#444444;margin:0">Chatter Play Games: games you can play with your voice.</p>',
     "</div>",
   ].join("");
   return { subject: copy.subject, html };

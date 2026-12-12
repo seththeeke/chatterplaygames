@@ -23,7 +23,7 @@ const KINDS: Readonly<Record<string, EmailKind>> = {
 };
 
 /**
- * Custom message trigger: swaps Cognito's default email for the All Play
+ * Custom message trigger: swaps Cognito's default email for the Chatter Play Games
  * template. Sources it does not render (for example SMS-only ones) return the
  * event unchanged, so Cognito sends its default message.
  */

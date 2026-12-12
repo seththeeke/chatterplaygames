@@ -2,11 +2,11 @@ import { Stack } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { FEDERATION_FIELDS, PENDING } from "../../lib/constructs/FederationSecret";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 function synth(stageName: "Test" | "Prod") {
-  const stage = new AllPlayStage(testApp(), stageName, {
+  const stage = new ChatterPlayStage(testApp(), stageName, {
     stageName,
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
@@ -14,7 +14,7 @@ function synth(stageName: "Test" | "Prod") {
   return { stage, template: Template.fromStack(stage.stateful) };
 }
 
-describe("AllPlayStatefulStack", () => {
+describe("ChatterPlayStatefulStack", () => {
   it("creates the stage's federation secret with placeholders only, retained on delete", () => {
     for (const stageName of ["Test", "Prod"] as const) {
       const { template } = synth(stageName);
@@ -184,7 +184,7 @@ describe("AllPlayStatefulStack", () => {
     expect(arns).toContain(':dynamodb:us-east-1:111111111111:table/AllPlay-MergeTokens-Test"');
     /* Test accounts are managed through one named role, assumed without a wildcard. */
     expect(JSON.stringify(assume?.Resource)).toContain(
-      ":iam::111111111111:role/AllPlay-IntegrationAccounts-Test",
+      ":iam::111111111111:role/ChatterPlay-IntegrationAccounts-Test",
     );
     expect(synth("Prod").stage.verifyGrants).toEqual([]);
   });
@@ -192,7 +192,7 @@ describe("AllPlayStatefulStack", () => {
   it("keeps the integration accounts role to Test, scoped to its pool's account calls", () => {
     const { template } = synth("Test");
     template.hasResourceProperties("AWS::IAM::Role", {
-      RoleName: "AllPlay-IntegrationAccounts-Test",
+      RoleName: "ChatterPlay-IntegrationAccounts-Test",
     });
     const policies = JSON.stringify(template.findResources("AWS::IAM::Policy"));
     expect(policies).toContain(

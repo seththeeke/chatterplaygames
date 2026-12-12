@@ -15,15 +15,15 @@ describe("local settings", () => {
       speechOut: "kokoro",
       port: 4000,
     });
-    expect(resolveSettings({ ALLPLAY_PRESET: "local-aws" })).toMatchObject({
+    expect(resolveSettings({ CHATTERPLAY_PRESET: "local-aws" })).toMatchObject({
       llm: "bedrock",
       speechIn: "transcribe",
       speechOut: "polly",
     });
     expect(
       resolveSettings({
-        ALLPLAY_PRESET: "continuous-integration",
-        ALLPLAY_SPEECH_IN: "whisper",
+        CHATTERPLAY_PRESET: "continuous-integration",
+        CHATTERPLAY_SPEECH_IN: "whisper",
         PORT: "4100",
       }),
     ).toMatchObject({
@@ -31,8 +31,8 @@ describe("local settings", () => {
       speechIn: "whisper",
       port: 4100,
     });
-    expect(() => resolveSettings({ ALLPLAY_PRESET: "nope" })).toThrow();
-    expect(() => resolveSettings({ ALLPLAY_LLM: "gpt" })).toThrow();
+    expect(() => resolveSettings({ CHATTERPLAY_PRESET: "nope" })).toThrow();
+    expect(() => resolveSettings({ CHATTERPLAY_LLM: "gpt" })).toThrow();
   });
 
   it("chooses the first available speech provider, reporting the one asked for when none is", async () => {
@@ -47,7 +47,7 @@ describe("local settings", () => {
     expect(
       (await pick({}, [fakeSpeech("", false, "a"), fakeSpeech("x", true, "b")])).speechToText.name,
     ).toBe("b");
-    const none = await pick({ ALLPLAY_SPEECH_IN: "whisper" }, [
+    const none = await pick({ CHATTERPLAY_SPEECH_IN: "whisper" }, [
       fakeSpeech("", false, "whisper.cpp"),
     ]);
     expect(none.speechToText.name).toBe("typed");
@@ -55,26 +55,26 @@ describe("local settings", () => {
       provider: "whisper.cpp",
       available: false,
     });
-    expect((await pick({ ALLPLAY_SPEECH_IN: "typed" })).speechToText.name).toBe("typed");
+    expect((await pick({ CHATTERPLAY_SPEECH_IN: "typed" })).speechToText.name).toBe("typed");
     /* Transcribe's availability depends on the machine's AWS credentials, so only the provider is asserted. */
     for (const env of [
-      { ALLPLAY_SPEECH_IN: "transcribe" },
+      { CHATTERPLAY_SPEECH_IN: "transcribe" },
       {
-        ALLPLAY_SPEECH_IN: "transcribe",
-        ALLPLAY_TRANSCRIBE_VOCABULARY: "allplay-vocabulary-local",
+        CHATTERPLAY_SPEECH_IN: "transcribe",
+        CHATTERPLAY_TRANSCRIBE_VOCABULARY: "chatterplay-vocabulary-local",
       },
     ]) {
       const transcribe = await pick(env);
       expect((await transcribe.status())["speechIn"]?.provider).toBe("transcribe");
     }
     const fallback = await pick({
-      ALLPLAY_SPEECH_IN: "macos",
-      ALLPLAY_WHISPER_BIN: "nope-whisper",
+      CHATTERPLAY_SPEECH_IN: "macos",
+      CHATTERPLAY_WHISPER_BIN: "nope-whisper",
     });
     expect(["macos-speech", "typed"]).toContain(fallback.speechToText.name);
     const auto = await pick({
-      ALLPLAY_WHISPER_BIN: "nope-whisper",
-      ALLPLAY_WHISPER_MODEL: "/nope",
+      CHATTERPLAY_WHISPER_BIN: "nope-whisper",
+      CHATTERPLAY_WHISPER_MODEL: "/nope",
     });
     expect(auto.speechToText.name).not.toBe("whisper.cpp");
   });

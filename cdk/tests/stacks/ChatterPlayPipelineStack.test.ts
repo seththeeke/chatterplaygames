@@ -7,7 +7,7 @@ import {
   SYNTH_COMMANDS,
   verifyCommands,
   SMOKE_COMMANDS,
-} from "../../lib/stacks/AllPlayPipelineStack";
+} from "../../lib/stacks/ChatterPlayPipelineStack";
 import { testApp } from "../testApp";
 
 function synth() {
@@ -15,12 +15,12 @@ function synth() {
   return { pipeline, template: Template.fromStack(pipeline) };
 }
 
-describe("AllPlayPipelineStack", () => {
+describe("ChatterPlayPipelineStack", () => {
   const { pipeline, template } = synth();
 
-  it("is a V2 pipeline named AllPlay sourced from GitHub without push triggers", () => {
+  it("is a V2 pipeline named ChatterPlay sourced from GitHub without push triggers", () => {
     template.hasResourceProperties("AWS::CodePipeline::Pipeline", {
-      Name: "AllPlay",
+      Name: "ChatterPlay",
       PipelineType: "V2",
       Stages: Match.arrayWith([
         Match.objectLike({
@@ -118,13 +118,13 @@ describe("AllPlayPipelineStack", () => {
 
   it("runs daily at 10:00 UTC through EventBridge Scheduler", () => {
     template.hasResourceProperties("AWS::Scheduler::Schedule", {
-      Name: "AllPlay-DailyPipelineRun",
+      Name: "ChatterPlay-DailyPipelineRun",
       ScheduleExpression: "cron(0 10 * * ? *)",
     });
   });
 
   it("alerts on failures and on a $25 monthly budget", () => {
-    template.hasResourceProperties("AWS::SNS::Topic", { TopicName: "AllPlay-Alerts" });
+    template.hasResourceProperties("AWS::SNS::Topic", { TopicName: "ChatterPlay-Alerts" });
     template.hasResourceProperties("AWS::SNS::Subscription", {
       Protocol: "email",
       Endpoint: ALERT_EMAIL,

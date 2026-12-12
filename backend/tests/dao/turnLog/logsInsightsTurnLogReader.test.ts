@@ -47,14 +47,18 @@ describe("Logs Insights turn log reader", () => {
         ],
       },
     );
-    const reader = createLogsInsightsTurnLogReader("/aws/lambda/AllPlay-DecisionApi-Test", api, {
-      sleep: () => Promise.resolve(),
-    });
+    const reader = createLogsInsightsTurnLogReader(
+      "/aws/lambda/ChatterPlay-DecisionApi-Test",
+      api,
+      {
+        sleep: () => Promise.resolve(),
+      },
+    );
     const events = await reader.day("2026-11-21");
     expect(api.sent[0]).toMatchObject({
       name: "StartQueryCommand",
       input: {
-        logGroupName: "/aws/lambda/AllPlay-DecisionApi-Test",
+        logGroupName: "/aws/lambda/ChatterPlay-DecisionApi-Test",
         startTime: Date.parse("2026-11-21T00:00:00.000Z") / 1000,
         endTime: Date.parse("2026-11-21T23:59:59.000Z") / 1000,
       },

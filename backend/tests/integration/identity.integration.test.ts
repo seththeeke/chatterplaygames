@@ -25,7 +25,9 @@ describe.runIf(identityPoolId() !== undefined && identityPoolId() !== "local")(
         const sts = new STSClient({ region: "us-east-1", credentials: guest });
         const caller = await sts.send(new GetCallerIdentityCommand({}));
         expect(caller.Arn).toMatch(
-          new RegExp(`assumed-role/AllPlay-GuestRole-${process.env["EXPECTED_STAGE"] ?? "\\w+"}/`),
+          new RegExp(
+            `assumed-role/ChatterPlay-GuestRole-${process.env["EXPECTED_STAGE"] ?? "\\w+"}/`,
+          ),
         );
       },
     );

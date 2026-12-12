@@ -9,7 +9,7 @@ describe("custom message Lambda entry", () => {
       request: { codeParameter: "{####}" },
       response: {},
     })) as { response: { emailSubject: string } };
-    expect(result.response.emailSubject).toBe("Your All Play code");
+    expect(result.response.emailSubject).toBe("Your Chatter Play Games code");
     vi.restoreAllMocks();
   });
 });

@@ -3,13 +3,13 @@ import { Match, Template } from "aws-cdk-lib/assertions";
 import { AwsSolutionsChecks } from "cdk-nag";
 import { describe, expect, it } from "vitest";
 import type { StageName } from "../../lib/config";
-import { AllPlayFunction, bundledFileCommands } from "../../lib/constructs/AllPlayFunction";
+import { ChatterPlayFunction, bundledFileCommands } from "../../lib/constructs/ChatterPlayFunction";
 import { testApp } from "../testApp";
 
 function synth(stage: StageName, environment?: Record<string, string>) {
   const app = testApp();
   const stack = new Stack(app, `FunctionStack${stage}`, { env: { region: "us-east-1" } });
-  const fn = new AllPlayFunction(stack, "HealthApi", {
+  const fn = new ChatterPlayFunction(stack, "HealthApi", {
     stage,
     name: "HealthApi",
     entry: "controller/web-api/health/handler.ts",
@@ -20,11 +20,11 @@ function synth(stage: StageName, environment?: Record<string, string>) {
   return { app, stack, fn, template: Template.fromStack(stack) };
 }
 
-describe("AllPlayFunction", () => {
+describe("ChatterPlayFunction", () => {
   it("names an account-wide Lambda without the stage, and sets no STAGE", () => {
     const app = testApp();
     const stack = new Stack(app, "AccountWide", { env: { region: "us-east-1" } });
-    new AllPlayFunction(stack, "AndonCord", {
+    new ChatterPlayFunction(stack, "AndonCord", {
       stage: "Prod",
       accountWide: true,
       name: "AndonCord",
@@ -34,7 +34,7 @@ describe("AllPlayFunction", () => {
     });
     const template = Template.fromStack(stack);
     template.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-AndonCord",
+      FunctionName: "ChatterPlay-AndonCord",
       Environment: { Variables: Match.objectLike({ LOG_LEVEL: "INFO" }) },
     });
     expect(JSON.stringify(template.toJSON())).not.toContain('"STAGE"');
@@ -46,7 +46,7 @@ describe("AllPlayFunction", () => {
     ]);
     const app = testApp();
     const stack = new Stack(app, "BundledFiles", { env: { region: "us-east-1" } });
-    new AllPlayFunction(stack, "HealthApi", {
+    new ChatterPlayFunction(stack, "HealthApi", {
       stage: "Test",
       name: "HealthApi",
       entry: "controller/web-api/health/handler.ts",
@@ -60,7 +60,7 @@ describe("AllPlayFunction", () => {
   it("creates a stage-named Node.js 22 arm64 function with JSON logs", () => {
     const { template } = synth("Test");
     template.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-HealthApi-Test",
+      FunctionName: "ChatterPlay-HealthApi-Test",
       Runtime: "nodejs22.x",
       Architectures: ["arm64"],
       MemorySize: 256,
@@ -84,7 +84,7 @@ describe("AllPlayFunction", () => {
   it("keeps logs 14 days in its own log group and grants writes only there", () => {
     const { template } = synth("Test");
     template.hasResourceProperties("AWS::Logs::LogGroup", {
-      LogGroupName: "/aws/lambda/AllPlay-HealthApi-Test",
+      LogGroupName: "/aws/lambda/ChatterPlay-HealthApi-Test",
       RetentionInDays: 14,
     });
     template.hasResourceProperties("AWS::IAM::Policy", {

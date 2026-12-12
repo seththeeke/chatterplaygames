@@ -172,13 +172,13 @@ describe("Transcribe speech input", () => {
     const send = vi.fn(() => Promise.resolve("deal"));
     const wav = new Uint8Array(44 + 6).fill(7);
     const cancel = vi.fn();
-    const input = createTranscribeSpeechInput(send, "allplay-vocabulary-test", () =>
+    const input = createTranscribeSpeechInput(send, "chatterplay-vocabulary-test", () =>
       Promise.resolve({ stop: () => Promise.resolve(wav), cancel }),
     );
     expect(input.kind).toBe("TRANSCRIBE");
     const capture = await (input.start as NonNullable<typeof input.start>)();
     expect(await capture.stop()).toEqual({ text: "deal", transcriptSource: "TRANSCRIBE" });
-    expect(send).toHaveBeenCalledWith(wav.slice(44), "allplay-vocabulary-test");
+    expect(send).toHaveBeenCalledWith(wav.slice(44), "chatterplay-vocabulary-test");
     capture.cancel();
     expect(cancel).toHaveBeenCalled();
   });

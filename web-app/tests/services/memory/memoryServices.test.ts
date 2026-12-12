@@ -30,7 +30,7 @@ describe("memory preferences service", () => {
     const store = createMemoryStore(null);
     const service = createMemoryPreferencesService(store);
     await expect(service.patchApp({ zoomLevel: 9 })).rejects.toThrow();
-    store.write("allplay.memory.preferences", { app: { theme: "PINK" } });
+    store.write("chatterplay.memory.preferences", { app: { theme: "PINK" } });
     expect((await service.get()).app).toEqual(DEFAULT_APP_PREFERENCES);
   });
 });
@@ -83,7 +83,7 @@ describe("createServices", () => {
     expect(live.speechInput.kind).toBe("LOCAL_SERVER");
     await expect(live.games.list()).resolves.toEqual({ games: [] });
     expect(fetchSpy).toHaveBeenCalledWith("http://localhost:4000/v1/games", {
-      headers: { "x-allplay-dev-caller": "guest:local-guest" },
+      headers: { "x-chatterplay-dev-caller": "guest:local-guest" },
     });
     const deployed = createServices({
       stage: "TEST",
@@ -130,7 +130,7 @@ describe("createServices", () => {
       oauthDomain: "allplay-test-x.auth.us-east-1.amazoncognito.com",
       speechInput: "TRANSCRIBE",
       speechOutput: "POLLY",
-      vocabularyName: "allplay-vocabulary-test",
+      vocabularyName: "chatterplay-vocabulary-test",
     });
     expect(deployed.speechInput.kind).toBe("TRANSCRIBE");
     expect(typeof deployed.speechOutput.speak).toBe("function");

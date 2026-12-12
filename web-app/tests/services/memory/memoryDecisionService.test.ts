@@ -79,7 +79,7 @@ describe("memory decision service", () => {
     const services = createServices(LOCAL_CONFIG, store, () => 7);
     const envelope = await services.sessions.start("spider-solitaire");
     /* Hand-build a table where two sevens can each go onto an eight. */
-    const key = "allplay.memory.session.spider-solitaire";
+    const key = "chatterplay.memory.session.spider-solitaire";
     const stored = store.read<{ state: SpiderState }>(key, null as never);
     const cards = Object.values(stored.state.cards);
     const [sevenA, sevenB] = cards.filter((card) => card.rank === 7);

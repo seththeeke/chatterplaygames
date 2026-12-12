@@ -8,7 +8,7 @@ const apiModels = path.resolve(import.meta.dirname, "../backend/src/models/api")
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { "@allplay/api-models": apiModels },
+    alias: { "@chatterplay/api-models": apiModels },
     /* The contract models live in backend/ but must use this package's zod, since CI installs one package at a time. */
     dedupe: ["zod"],
   },

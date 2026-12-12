@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingHttpHeaders } from "node:http";
 
-export const DEV_CALLER_HEADER = "x-allplay-dev-caller";
+export const DEV_CALLER_HEADER = "x-chatterplay-dev-caller";
 export const DEFAULT_DEV_CALLER = "local-guest";
 
 export type DevTier = "guest" | "player" | "admin";
@@ -27,9 +27,9 @@ export function devCaller(headers: IncomingHttpHeaders): DevCaller {
 }
 
 const ROLES: Record<DevTier, string> = {
-  guest: "AllPlay-GuestRole-Local",
-  player: "AllPlay-PlayerRole-Local",
-  admin: "AllPlay-AdminRole-Local",
+  guest: "ChatterPlay-GuestRole-Local",
+  player: "ChatterPlay-PlayerRole-Local",
+  admin: "ChatterPlay-AdminRole-Local",
 };
 
 /**

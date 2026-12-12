@@ -89,7 +89,9 @@ describe("Amplify configuration", () => {
             }) as unknown,
           }) as unknown,
         },
-        API: { REST: { AllPlay: { endpoint: "https://api.example.com", region: "us-east-1" } } },
+        API: {
+          REST: { ChatterPlay: { endpoint: "https://api.example.com", region: "us-east-1" } },
+        },
       }),
     );
   });
@@ -130,7 +132,7 @@ describe("Amplify player service", () => {
 
   it("explains the invite-only refusal", () => {
     expect(
-      accountMessage(new Error("PreSignUp failed with error ALLPLAY_INVITE_ONLY.")).message,
+      accountMessage(new Error("PreSignUp failed with error CHATTERPLAY_INVITE_ONLY.")).message,
     ).toBe("This stage is invite only. Ask the owner for an invitation.");
   });
 
@@ -142,7 +144,7 @@ describe("Amplify player service", () => {
       password: "Secret123",
     });
     expect(api.get).toHaveBeenCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/players/me",
       options: { headers: {} },
     });
@@ -170,7 +172,7 @@ describe("Amplify player service", () => {
 
   it("turns the trigger tokens and Cognito errors into plain words", async () => {
     auth.signUp.mockRejectedValue(
-      new Error("PreSignUp failed with error ALLPLAY_USE_SOCIAL_SIGN_IN."),
+      new Error("PreSignUp failed with error CHATTERPLAY_USE_SOCIAL_SIGN_IN."),
     );
     await expect(service().signUp("pat@example.com", "Secret123")).rejects.toThrow(
       "signs in with Google or Apple",
@@ -216,7 +218,7 @@ describe("Amplify player service", () => {
     await service().signOut();
     expect(auth.signOut).toHaveBeenCalledWith({ global: true });
     expect(api.post).toHaveBeenCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/players/me/sign-out",
       options: { headers: {} },
     });
@@ -224,7 +226,7 @@ describe("Amplify player service", () => {
     await service().signOut();
     await service().deleteAccount();
     expect(api.del).toHaveBeenCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/players/me",
       options: { headers: {} },
     });
@@ -238,12 +240,12 @@ describe("Amplify preferences service", () => {
     await preferences.patchApp({ zoomLevel: 2 });
     await preferences.patchGame("spider-solitaire", { helpSeen: true });
     expect(api.patch).toHaveBeenCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/players/me/preferences/APP",
       options: { body: { zoomLevel: 2 }, headers: {} },
     });
     expect(api.patch).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/players/me/preferences/GAME%23spider-solitaire",
       options: { body: { helpSeen: true }, headers: {} },
     });
@@ -256,10 +258,10 @@ describe("linked sign-in retry", () => {
     removeItem: vi.fn(),
   });
 
-  it("retries the same provider once after ALLPLAY_ACCOUNT_LINKED", async () => {
+  it("retries the same provider once after CHATTERPLAY_ACCOUNT_LINKED", async () => {
     const redirect = vi.fn(() => Promise.resolve());
     const linked = {
-      search: "?error_description=PreSignUp+failed+with+error+ALLPLAY_ACCOUNT_LINKED.",
+      search: "?error_description=PreSignUp+failed+with+error+CHATTERPLAY_ACCOUNT_LINKED.",
     };
     expect(await retryLinkedSignIn(linked, storage("GOOGLE"), redirect)).toBe(true);
     expect(redirect).toHaveBeenCalledWith("GOOGLE");
@@ -278,7 +280,7 @@ describe("local Cognito headers", () => {
     });
     expect(await localAuthHeaders()).toEqual({ authorization: "Bearer id-token" });
     auth.fetchAuthSession.mockResolvedValueOnce({ identityId: "us-east-1:guest" });
-    expect(await localAuthHeaders()).toEqual({ "x-allplay-identity-id": "us-east-1:guest" });
+    expect(await localAuthHeaders()).toEqual({ "x-chatterplay-identity-id": "us-east-1:guest" });
     auth.fetchAuthSession.mockResolvedValueOnce({});
     expect(await localAuthHeaders()).toEqual({});
   });
@@ -304,13 +306,13 @@ describe("Amplify admin service", () => {
     const admin = createAmplifyAdminService();
     expect(await admin.deployments()).toEqual({ deployments: [] });
     expect(api.get).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/admin/deployments",
       options: { headers: {} },
     });
     expect(await admin.startDeployment()).toEqual({ executionId: "e-1" });
     expect(api.post).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/admin/deployments",
       options: { headers: {}, body: {} },
     });
@@ -320,21 +322,21 @@ describe("Amplify admin service", () => {
     api.put.mockReturnValue(reply(andon));
     expect(await admin.setAndon(false)).toEqual(andon);
     expect(api.put).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/admin/andon",
       options: { headers: {}, body: { pulled: false } },
     });
     api.get.mockReturnValue(reply({ days: [] }));
     expect(await admin.metrics("2026-11-01", "2026-11-21")).toEqual({ days: [] });
     expect(api.get).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/admin/metrics",
       options: { headers: {}, queryParams: { from: "2026-11-01", to: "2026-11-21" } },
     });
     api.get.mockReturnValue(reply({ decisions: [] }));
     expect(await admin.failures("2026-11-21")).toEqual({ decisions: [] });
     expect(api.get).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/admin/decisions",
       options: { headers: {}, queryParams: { day: "2026-11-21" } },
     });
@@ -343,7 +345,7 @@ describe("Amplify admin service", () => {
     api.post.mockReturnValue(reply({ primaryPlayerId: "ACCT#a", mergedPlayerId: "ACCT#b" }));
     await admin.mergeAccounts("ACCT#a", "ACCT#b");
     expect(api.post).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/admin/players/merge",
       options: { headers: {}, body: { primaryPlayerId: "ACCT#a", duplicatePlayerId: "ACCT#b" } },
     });
@@ -358,14 +360,14 @@ describe("Amplify merge API", () => {
     );
     expect((await merge.issue()).token).toHaveLength(43);
     expect(api.post).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/players/me/merge-tokens",
       options: { headers: {} },
     });
     api.post.mockReturnValue(reply({ primaryPlayerId: "ACCT#a", mergedPlayerId: "GUEST#g" }));
     await merge.redeem("t".repeat(43));
     expect(api.post).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/players/me/merge",
       options: { headers: {}, body: { token: "t".repeat(43) } },
     });
@@ -393,20 +395,20 @@ describe("Amplify API client", () => {
     api.get.mockReturnValue(reply({ games: [] }));
     expect(await client.get("v1/games", GamesResponseSchema)).toEqual({ games: [] });
     expect(api.get).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/games",
       options: { headers: { authorization: "x" } },
     });
     await client.get("v1/sessions/current?gameId=spider-solitaire", GamesResponseSchema);
     expect(api.get).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/sessions/current",
       options: { headers: { authorization: "x" }, queryParams: { gameId: "spider-solitaire" } },
     });
     api.post.mockReturnValue(reply({ games: [] }));
     await createAmplifyApiClient().post("v1/sessions", { gameId: "g" }, GamesResponseSchema);
     expect(api.post).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/sessions",
       options: { headers: {}, body: { gameId: "g" } },
     });
@@ -416,7 +418,7 @@ describe("Amplify API client", () => {
     api.patch.mockReturnValue(reply({ games: [] }));
     await createAmplifyApiClient().patch("v1/x", { a: 1 }, GamesResponseSchema);
     expect(api.patch).toHaveBeenLastCalledWith({
-      apiName: "AllPlay",
+      apiName: "ChatterPlay",
       path: "/v1/x",
       options: { headers: {}, body: { a: 1 } },
     });

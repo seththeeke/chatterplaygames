@@ -8,7 +8,7 @@ import { CodePipelineStartPipelineExecution } from "aws-cdk-lib/aws-scheduler-ta
 import { Topic } from "aws-cdk-lib/aws-sns";
 import { EmailSubscription, LambdaSubscription } from "aws-cdk-lib/aws-sns-subscriptions";
 import { Duration } from "aws-cdk-lib";
-import { AllPlayFunction } from "../constructs/AllPlayFunction";
+import { ChatterPlayFunction } from "../constructs/ChatterPlayFunction";
 import { StringParameter } from "aws-cdk-lib/aws-ssm";
 import {
   CodeBuildStep,
@@ -19,10 +19,17 @@ import {
 } from "aws-cdk-lib/pipelines";
 import type { Construct } from "constructs";
 import { acknowledgeGenerated } from "../nag";
-import { PROJECT_NAME, resourceName, STAGE_NAMES, STAGE_SETTINGS, type StageName } from "../config";
-import { AllPlayStage } from "../stage";
+import {
+  PROJECT_NAME,
+  resourceName,
+  STAGE_NAMES,
+  STAGE_SETTINGS,
+  tableName,
+  type StageName,
+} from "../config";
+import { ChatterPlayStage } from "../stage";
 
-export interface AllPlayPipelineStackProps extends StackProps {
+export interface ChatterPlayPipelineStackProps extends StackProps {
   /** Directory holding the web app's production build. */
   webAssetPath: string;
 }
@@ -30,7 +37,7 @@ export interface AllPlayPipelineStackProps extends StackProps {
 /** GitHub source (cdk-stacks.md section 7). The connection ARN lives in SSM so the public repo holds no account ids. */
 export const REPOSITORY = "seththeeke/allplay";
 export const BRANCH = "main";
-export const CONNECTION_PARAMETER = "/allplay/github-connection-arn";
+export const CONNECTION_PARAMETER = "/chatterplay/github-connection-arn";
 export const MONTHLY_BUDGET_USD = 25;
 /** Monthly spend per monitored service that pulls the andon cord (productionalization.md section 4.1). */
 export const ANDON_BUDGET_USD = 20;
@@ -116,16 +123,16 @@ const GENERATED_WILDCARDS =
  * verifies Prod; a daily schedule in place of push triggers; the alert topic;
  * failure notifications; and the monthly budget.
  */
-export class AllPlayPipelineStack extends Stack {
+export class ChatterPlayPipelineStack extends Stack {
   readonly pipeline: CodePipeline;
-  readonly stages: AllPlayStage[];
+  readonly stages: ChatterPlayStage[];
   readonly alerts: Topic;
   /** Budget notifications that pull the andon cord (productionalization.md section 4). */
   readonly andon: Topic;
   /** Wildcard findings acknowledged on the generated pipeline resources. */
   readonly acknowledgedWildcards: string[];
 
-  constructor(scope: Construct, id: string, props: AllPlayPipelineStackProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayPipelineStackProps) {
     super(scope, id, props);
     const connectionArn = StringParameter.valueForStringParameter(this, CONNECTION_PARAMETER);
     this.pipeline = new CodePipeline(this, "Pipeline", {
@@ -162,7 +169,7 @@ export class AllPlayPipelineStack extends Stack {
 
     this.alerts = new Topic(this, "Alerts", {
       topicName: `${PROJECT_NAME}-Alerts`,
-      displayName: "All Play alerts",
+      displayName: "Chatter Play Games alerts",
       enforceSSL: true,
     });
     this.alerts.addSubscription(new EmailSubscription(ALERT_EMAIL));
@@ -182,7 +189,8 @@ export class AllPlayPipelineStack extends Stack {
 
     new Schedule(this, "DailyRun", {
       scheduleName: `${PROJECT_NAME}-DailyPipelineRun`,
-      description: "Runs the All Play pipeline daily at 10:00 UTC (cdk-stacks.md section 7).",
+      description:
+        "Runs the Chatter Play Games pipeline daily at 10:00 UTC (cdk-stacks.md section 7).",
       schedule: ScheduleExpression.cron({ minute: "0", hour: "10" }),
       target: new CodePipelineStartPipelineExecution(this.pipeline.pipeline),
     });
@@ -229,13 +237,13 @@ export class AllPlayPipelineStack extends Stack {
   /**
    * The andon cord (productionalization.md section 4): one budget per
    * monitored service notifies the andon topic and the alert email, and
-   * `AllPlay-AndonCord` pulls the cord in every stage. Spend is account-wide,
+   * `ChatterPlay-AndonCord` pulls the cord in every stage. Spend is account-wide,
    * so one monitor serves both stages.
    */
   private addAndonCord(): Topic {
     const topic = new Topic(this, "Andon", {
       topicName: `${PROJECT_NAME}-Andon`,
-      displayName: "All Play andon cord",
+      displayName: "Chatter Play Games andon cord",
       enforceSSL: true,
     });
     topic.addToResourcePolicy(
@@ -246,7 +254,7 @@ export class AllPlayPipelineStack extends Stack {
         conditions: { StringEquals: { "aws:SourceAccount": this.account } },
       }),
     );
-    const cord = new AllPlayFunction(this, "AndonCord", {
+    const cord = new ChatterPlayFunction(this, "AndonCord", {
       stage: "Prod",
       accountWide: true,
       name: "AndonCord",
@@ -255,7 +263,7 @@ export class AllPlayPipelineStack extends Stack {
       timeout: Duration.seconds(30),
       environment: {
         ANDON_TARGETS: JSON.stringify(
-          STAGE_NAMES.map((stage) => ({ stage, table: resourceName("SystemFlags", stage) })),
+          STAGE_NAMES.map((stage) => ({ stage, table: tableName("SystemFlags", stage) })),
         ),
       },
     });
@@ -266,7 +274,7 @@ export class AllPlayPipelineStack extends Stack {
           this.formatArn({
             service: "dynamodb",
             resource: "table",
-            resourceName: resourceName("SystemFlags", stage),
+            resourceName: tableName("SystemFlags", stage),
           }),
         ),
       }),
@@ -319,8 +327,8 @@ export class AllPlayPipelineStack extends Stack {
     return topic;
   }
 
-  private addStage(stageName: StageName, webAssetPath: string): AllPlayStage {
-    const stage = new AllPlayStage(this, stageName, {
+  private addStage(stageName: StageName, webAssetPath: string): ChatterPlayStage {
+    const stage = new ChatterPlayStage(this, stageName, {
       stageName,
       webAssetPath,
       env: { region: this.region },

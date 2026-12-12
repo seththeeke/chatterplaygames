@@ -12,7 +12,7 @@ export const LOCAL_CONFIG: AppConfig = { stage: "LOCAL", dataMode: "MEMORY" };
 /** A memory store whose player chose turn-based voice (conversational-ai.md section 2). */
 export function turnBasedStore(): MemoryStore {
   const store = createMemoryStore(null);
-  store.write("allplay.memory.preferences", {
+  store.write("chatterplay.memory.preferences", {
     app: { ...DEFAULT_APP_PREFERENCES, voiceMode: "TURN_BASED" },
     games: {},
   });

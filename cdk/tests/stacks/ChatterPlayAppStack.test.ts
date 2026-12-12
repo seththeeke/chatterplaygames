@@ -1,10 +1,10 @@
 import { Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 function synth() {
-  const stage = new AllPlayStage(testApp(), "Test", {
+  const stage = new ChatterPlayStage(testApp(), "Test", {
     stageName: "Test",
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
@@ -12,11 +12,11 @@ function synth() {
   return { stage, template: Template.fromStack(stage.app) };
 }
 
-describe("AllPlayAppStack", () => {
+describe("ChatterPlayAppStack", () => {
   it("serves the health route from the dedicated HealthApi Lambda", () => {
     const { template } = synth();
     template.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-HealthApi-Test",
+      FunctionName: "ChatterPlay-HealthApi-Test",
       MemorySize: 256,
       Timeout: 5,
     });

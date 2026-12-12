@@ -13,7 +13,7 @@ export const localRules = require("../scripts/eslint/localRules.cjs");
 const NO_BACKEND_PATHS = {
   group: ["**/backend/**"],
   message:
-    "Import API contract models through @allplay/api-models only (cdk-stacks.md section 11.2).",
+    "Import API contract models through @chatterplay/api-models only (cdk-stacks.md section 11.2).",
 };
 
 const NO_SERVICES = {

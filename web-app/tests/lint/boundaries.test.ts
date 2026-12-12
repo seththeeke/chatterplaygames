@@ -68,7 +68,10 @@ describe("web-app boundaries", () => {
       ),
     ).toEqual(["no-restricted-imports"]);
     expect(
-      await ruleIds("src/hooks/useSession.ts", 'import { S } from "@allplay/api-models/session";'),
+      await ruleIds(
+        "src/hooks/useSession.ts",
+        'import { S } from "@chatterplay/api-models/session";',
+      ),
     ).toEqual([]);
   });
 

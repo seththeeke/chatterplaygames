@@ -16,7 +16,7 @@ export interface ApiClient {
 }
 
 /**
- * JSON calls to the All Play HTTP API. A response that matches the error
+ * JSON calls to the Chatter Play Games HTTP API. A response that matches the error
  * contract rejects with ApiRequestError (carrying the current envelope on a
  * version conflict); anything else unreadable rejects with an INTERNAL_ERROR.
  */

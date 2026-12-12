@@ -5,7 +5,7 @@ import { createDeployedAndonGate } from "../../../service/andon/andonService";
 import { createDeployedMetricsRecorder } from "../../../service/metrics/metricsRecorder";
 import { createGameHandler } from "./gameController";
 
-/** Entry point of the `AllPlay-GameApi-<Stage>` Lambda: the bundled catalog over the game tables. */
+/** Entry point of the `ChatterPlay-GameApi-<Stage>` Lambda: the bundled catalog over the game tables. */
 const repository = createBundledRulesRepository();
 const gameLogger = logger.child({ bundle: "game" });
 const andon = createDeployedAndonGate(gameLogger);

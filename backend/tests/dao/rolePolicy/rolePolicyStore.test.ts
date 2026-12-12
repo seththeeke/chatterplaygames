@@ -27,20 +27,22 @@ describe("IAM role policy store", () => {
   it("puts an inline policy as JSON and removes it", async () => {
     const stub = stubIam();
     const store = createIamRolePolicyStore(stub);
-    await store.put("AllPlay-GuestRole-Test", "AllPlay-AndonDeny", { Version: "2012-10-17" });
-    await store.remove("AllPlay-GuestRole-Test", "AllPlay-AndonDeny");
+    await store.put("ChatterPlay-GuestRole-Test", "ChatterPlay-AndonDeny", {
+      Version: "2012-10-17",
+    });
+    await store.remove("ChatterPlay-GuestRole-Test", "ChatterPlay-AndonDeny");
     expect(stub.sent).toEqual([
       {
         command: "PutRolePolicyCommand",
         input: {
-          RoleName: "AllPlay-GuestRole-Test",
-          PolicyName: "AllPlay-AndonDeny",
+          RoleName: "ChatterPlay-GuestRole-Test",
+          PolicyName: "ChatterPlay-AndonDeny",
           PolicyDocument: '{"Version":"2012-10-17"}',
         },
       },
       {
         command: "DeleteRolePolicyCommand",
-        input: { RoleName: "AllPlay-GuestRole-Test", PolicyName: "AllPlay-AndonDeny" },
+        input: { RoleName: "ChatterPlay-GuestRole-Test", PolicyName: "ChatterPlay-AndonDeny" },
       },
     ]);
   });

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-All Play is a voice-first, accessibility-focused game portal. Spider Solitaire is the first game; the platform is built to host many games on one data-driven engine. This file governs how work is done. What gets built lives in `docs/`.
+Chatter Play Games is a voice-first, accessibility-focused game portal. Spider Solitaire is the first game; the platform is built to host many games on one data-driven engine. This file governs how work is done. What gets built lives in `docs/`.
 
 ## 1. Sources of Truth
 

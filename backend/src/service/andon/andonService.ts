@@ -9,7 +9,7 @@ import type { SystemFlagDao } from "../../dao/systemFlag/systemFlagDao";
 import type { SystemFlag } from "../../models/systemFlag";
 
 /** The inline policy that stops browser Transcribe and Polly calls while the cord is pulled. */
-export const ANDON_POLICY_NAME = "AllPlay-AndonDeny";
+export const ANDON_POLICY_NAME = "ChatterPlay-AndonDeny";
 
 export const ANDON_DENY_POLICY = {
   Version: "2012-10-17",
@@ -25,7 +25,9 @@ export const ANDON_DENY_POLICY = {
 
 /** The Identity Pool roles of one stage (authn-authz.md section 4). */
 export function identityRoleNames(stage: string): string[] {
-  return ["Guest", "Player", "PlayerPlus", "Admin"].map((tier) => `AllPlay-${tier}Role-${stage}`);
+  return ["Guest", "Player", "PlayerPlus", "Admin"].map(
+    (tier) => `ChatterPlay-${tier}Role-${stage}`,
+  );
 }
 
 /** The cord's state as the admin page shows it; a missing item reads as not pulled. */

@@ -21,12 +21,12 @@ describe("admin panels", () => {
     expect(screen.getByRole("button", { name: "Pause play" })).toBeDisabled();
     rerender(
       <AndonPanel
-        andon={{ pulled: true, reason: "AllPlay-Polly", pulledBy: "BUDGET", changedAt: null }}
+        andon={{ pulled: true, reason: "ChatterPlay-Polly", pulledBy: "BUDGET", changedAt: null }}
         onChange={vi.fn()}
       />,
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Play is paused in this stage, by a cost budget: AllPlay-Polly.",
+      "Play is paused in this stage, by a cost budget: ChatterPlay-Polly.",
     );
     expect(screen.queryByText(/Last changed/)).not.toBeInTheDocument();
   });

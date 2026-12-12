@@ -7,8 +7,8 @@ describe("privacy page", () => {
     renderApp("/privacy");
     expect(await screen.findByRole("heading", { level: 1, name: "Privacy" })).toBeInTheDocument();
     for (const heading of [
-      "What All Play keeps",
-      "What All Play does not keep",
+      "What Chatter Play Games keeps",
+      "What Chatter Play Games does not keep",
       "Playing without an account",
       "Deleting your account",
     ])

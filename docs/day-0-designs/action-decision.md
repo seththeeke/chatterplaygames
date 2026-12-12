@@ -52,7 +52,7 @@ Player presses Space (or the on-screen Talk button)
 5. The final transcript is the concatenation of final segments. Up to two alternatives with confidence scores are sent along.
 6. An empty transcript produces no API call; the client shows "I didn't hear anything" and returns to idle.
 
-Custom vocabulary: one Transcribe custom vocabulary per stage, `allplay-vocabulary-<stage>`, containing the union of every core game's vocabulary (`spider-solitaire.md` Section 3) and the application command words (zoom, theme, contrast, undo, hint, confirm). It is created by a CDK custom resource, since CloudFormation has no Transcribe vocabulary resource.
+Custom vocabulary: one Transcribe custom vocabulary per stage, `chatterplay-vocabulary-<stage>`, containing the union of every core game's vocabulary (`spider-solitaire.md` Section 3) and the application command words (zoom, theme, contrast, undo, hint, confirm). It is created by a CDK custom resource, since CloudFormation has no Transcribe vocabulary resource.
 
 ### 3.2 iOS (Apple Speech)
 
@@ -86,7 +86,7 @@ The local server's `auto` choice uses macOS speech when the helper is built, els
 
 ## 4. Decision API
 
-Routes are on the All Play HTTP API with IAM authorization (`authn-authz.md` Section 4).
+Routes are on the Chatter Play Games HTTP API with IAM authorization (`authn-authz.md` Section 4).
 
 ### 4.1 POST /v1/decisions
 
@@ -285,8 +285,8 @@ Prompt structure: a cached system prompt listing every action with its parameter
 | Implementation | Use | Notes |
 |---|---|---|
 | Bedrock Converse | Deployed stages; locally in `local-aws` | As configured above |
-| Claude Code | Local preset `local` | The developer's own Claude Code command line, so local turns use the developer's Claude Code plan rather than pay-as-you-go API billing. Each call is one `claude -p` run with `--output-format json`, the layer's tool input schema as `--json-schema`, the static blocks as `--system-prompt`, no tools, no MCP servers, no setting sources, no saved session, `--effort low`, and a working directory outside the repository so no project context loads. The tool input is read from `structured_output`. Model from `ALLPLAY_CLAUDE_MODEL`, default `claude-haiku-5-5`; executable from `ALLPLAY_CLAUDE_BIN`, default `claude`. Timeout 30,000 ms per call. Measured about 1.5 s per layer |
-| Claude API | Local setting `ALLPLAY_LLM=claude-api` | The official Anthropic TypeScript SDK (`@anthropic-ai/sdk`), Messages API with the same tool forced by `tool_choice`. Model from `ALLPLAY_CLAUDE_MODEL`, default `claude-haiku-5-5`. Thinking is disabled, since a forced tool call cannot follow a thinking block, and no sampling parameters are sent, since Claude Haiku 5.5 accepts only their defaults. The static system blocks carry `cache_control`. Timeout 10,000 ms per call, because the call leaves the developer's machine for the public API. The key comes from `ANTHROPIC_API_KEY` in the developer's environment, or from the git-ignored file `backend/.local/anthropic-api-key`, and is never committed |
+| Claude Code | Local preset `local` | The developer's own Claude Code command line, so local turns use the developer's Claude Code plan rather than pay-as-you-go API billing. Each call is one `claude -p` run with `--output-format json`, the layer's tool input schema as `--json-schema`, the static blocks as `--system-prompt`, no tools, no MCP servers, no setting sources, no saved session, `--effort low`, and a working directory outside the repository so no project context loads. The tool input is read from `structured_output`. Model from `CHATTERPLAY_CLAUDE_MODEL`, default `claude-haiku-5-5`; executable from `CHATTERPLAY_CLAUDE_BIN`, default `claude`. Timeout 30,000 ms per call. Measured about 1.5 s per layer |
+| Claude API | Local setting `CHATTERPLAY_LLM=claude-api` | The official Anthropic TypeScript SDK (`@anthropic-ai/sdk`), Messages API with the same tool forced by `tool_choice`. Model from `CHATTERPLAY_CLAUDE_MODEL`, default `claude-haiku-5-5`. Thinking is disabled, since a forced tool call cannot follow a thinking block, and no sampling parameters are sent, since Claude Haiku 5.5 accepts only their defaults. The static system blocks carry `cache_control`. Timeout 10,000 ms per call, because the call leaves the developer's machine for the public API. The key comes from `ANTHROPIC_API_KEY` in the developer's environment, or from the git-ignored file `backend/.local/anthropic-api-key`, and is never committed |
 | Fixed-response fake | Unit tests, `continuous-integration`, Test stage integration tests (AD-7) | Deterministic answers keyed by transcript. In Test, `DECIDER_FIXED_RESPONSES=ENABLED` answers transcripts that start with `itest ` this way and passes every other transcript to Bedrock |
 
 All implementations take the same prompt blocks and tool schema and return the same parsed tool input, validated with zod. A provider's text never reaches the decider unvalidated.
@@ -310,7 +310,7 @@ An undo after an auto-applied move is not a failure. A decision whose prompt is 
 
 ### 9.1 Turn Log
 
-Each turn writes structured JSON events through the backend logger, and nothing else records it. The `AllPlay-DecisionApi-<Stage>` log group keeps them 30 days (`cdk-stacks.md` Section 4).
+Each turn writes structured JSON events through the backend logger, and nothing else records it. The `ChatterPlay-DecisionApi-<Stage>` log group keeps them 30 days (`cdk-stacks.md` Section 4).
 
 | Event | Written | Fields |
 |---|---|---|
@@ -421,7 +421,7 @@ Status as of 2026-11-20. Verified by the owner in the Voice Lab.
 
 | Leg | Status | Notes |
 |---|---|---|
-| AD-10 | Done | `SpeechToText` in `backend/src/service/speech/` with macOS speech, whisper.cpp and typed-only implementations. The macOS helper runs as `AllPlaySpeech.app`, launched with `open`, because macOS kills a bare command-line binary that asks for speech permission. Measured: macOS speech under 1 s warm (about 8 s on the first run after a rebuild); whisper.cpp `ggml-base.en` 0.3 to 0.6 s warm |
+| AD-10 | Done | `SpeechToText` in `backend/src/service/speech/` with macOS speech, whisper.cpp and typed-only implementations. The macOS helper runs as `ChatterPlaySpeech.app`, launched with `open`, because macOS kills a bare command-line binary that asks for speech permission. Measured: macOS speech under 1 s warm (about 8 s on the first run after a rebuild); whisper.cpp `ggml-base.en` 0.3 to 0.6 s warm |
 | AD-11 | Done | 16 kHz AudioWorklet capture and WAV encoding (`web-app/src/voice/`), the local server `VoiceLabService`, and the `/voice-lab` page. Checked end to end in Chrome with a fake microphone |
 | AD-12 | Done | `POST /v1/decisions` intake with an in-memory `DecisionDao`; it replies `UNRECOGNIZED` with the heard text until AD-2 to AD-5 |
 | AD-1 | Done locally | Models, `LlmClient` interface and fake. The Bedrock Converse implementation follows with AD-15 |
@@ -434,6 +434,6 @@ Status as of 2026-11-20. Verified by the owner in the Voice Lab.
 Local development legs LD-1 (local server) and LD-3 (development caller) are done; see `local-development.md`.
 | Stateless turns | Done | The `Decision` entity and `DecisionDao` are gone. `POST /v1/decisions` takes the on-screen prompt as `context.pendingPrompt`, resolutions carry `sessionId` and `actionId`, and every turn is logged as `TURN_DECIDED` and `TURN_RESOLVED` (`service/decision/turnLog.ts`). The local server keeps each player's latest turns in memory for the Voice Lab. The 30 day `DecisionApi` log group comes with CDK-9 |
 | AD-6 | Partial | The per-player limiter (`service/decision/rateLimiter.ts`: the UTC minute, then the UTC day, 429 `RATE_LIMITED` with the slow-down speech) is in the decision service; the local server runs without it. The route throttling, Bedrock and Transcribe grants and the custom vocabulary come with CDK-9 |
-| CDK-9, AD-6, AD-7 | Done except the vocabulary and the rollup schedule | `AllPlay-DecisionApi-<Stage>` (1024 MB, 10 s, logs kept 30 days) with the game tables, `Preferences` reads, `RateLimits` counts and `bedrock:InvokeModel` on the Nova Micro US profile and its three regions; `POST /v1/decisions` throttled at 50 per second, burst 100; alarms for `DecisionApi` and `GameApi` errors, API 5xx and `BEDROCK_THROTTLED`. `tests/integration/decisions.integration.test.ts` plays `itest` turns against Test. The Transcribe vocabulary comes with AD-9, the first client that sends it, and the rollup schedule and its alarm with DM-5 |
+| CDK-9, AD-6, AD-7 | Done except the vocabulary and the rollup schedule | `ChatterPlay-DecisionApi-<Stage>` (1024 MB, 10 s, logs kept 30 days) with the game tables, `Preferences` reads, `RateLimits` counts and `bedrock:InvokeModel` on the Nova Micro US profile and its three regions; `POST /v1/decisions` throttled at 50 per second, burst 100; alarms for `DecisionApi` and `GameApi` errors, API 5xx and `BEDROCK_THROTTLED`. `tests/integration/decisions.integration.test.ts` plays `itest` turns against Test. The Transcribe vocabulary comes with AD-9, the first client that sends it, and the rollup schedule and its alarm with DM-5 |
 | AD-9 | Partial | Deployed stages set `speechInput: TRANSCRIBE` and `speechOutput: POLLY`. The browser captures 16 kHz audio while the player holds the turn, then streams it to Transcribe in 100 ms events with the player's Identity Pool credentials; replies are spoken by Polly (generative, the player's voice, SSML rate, cached by text, the browser voice as fallback). Both SDK clients load on first use, outside the main bundle. Open: live partial transcripts while listening, the silence end condition, and the custom vocabulary, whose source list needs a home that `cdk/` may read |
 | AD-8 | Done, the Bedrock run waits on the quota | `backend/tests/decision-eval/spider-solitaire.cases.json`: 316 cases built from seeded boards by `npm run eval:build` (column commands in digits, number words and mistranscriptions, filler words, card names, deals, undo, hints, application commands, answers to pending prompts, nonsense), with the expected actions read from the engine. `npm run eval:decider -- --stage Test` plays them against Bedrock; `--llm claude-code` uses Claude Code. A six-case Claude Code run scored 100% at about 4.5 s per turn |

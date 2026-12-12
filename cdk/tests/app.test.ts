@@ -17,7 +17,7 @@ describe("buildApp", () => {
   it("creates the pipeline stack and one stage per stage name in us-east-1", () => {
     const app = testApp();
     const { pipeline, stages } = buildApp(app);
-    expect(pipeline.stackName).toBe("AllPlayPipeline");
+    expect(pipeline.stackName).toBe("ChatterPlayPipeline");
     expect(pipeline.region).toBe("us-east-1");
     expect(stages.map((stage) => stage.stageName)).toEqual(["Test", "Prod"]);
     expect(stages.map((stage) => stage.region)).toEqual(["us-east-1", "us-east-1"]);
@@ -30,15 +30,18 @@ describe("buildApp", () => {
   });
 
   it("honors a region from context", () => {
-    const app = testApp({ "allplay:region": "us-west-2" });
+    const app = testApp({ "chatterplay:region": "us-west-2" });
     expect(buildApp(app).pipeline.region).toBe("us-west-2");
-    const { "allplay:region": _region, ...withoutRegion } = TEST_CONTEXT as Record<string, unknown>;
+    const { "chatterplay:region": _region, ...withoutRegion } = TEST_CONTEXT as Record<
+      string,
+      unknown
+    >;
     expect(_region).toBe("us-east-1");
     expect(buildApp(new App({ context: withoutRegion })).pipeline.region).toBe("us-east-1");
   });
 
   it("synthesizes every stack without credentials and with no cdk-nag errors", () => {
-    const app = testApp({}, mkdtempSync(join(tmpdir(), "allplay-cdk-")));
+    const app = testApp({}, mkdtempSync(join(tmpdir(), "chatterplay-cdk-")));
     const { pipeline, stages } = buildApp(app);
     const assembly = app.synth();
     const stacks = [pipeline, ...stages.flatMap((stage) => [stage.stateful, stage.app])];
@@ -46,7 +49,7 @@ describe("buildApp", () => {
     for (const stack of stacks) {
       expect(checks.validateScope(stack).violations).toEqual([]);
     }
-    expect(assembly.stacks.map((stack) => stack.stackName)).toEqual(["AllPlayPipeline"]);
+    expect(assembly.stacks.map((stack) => stack.stackName)).toEqual(["ChatterPlayPipeline"]);
     expect(stages[0]?.synth().stacks.map((stack) => stack.stackName)).toEqual([
       "AllPlayStateful-Test",
       "AllPlayApp-Test",
@@ -54,7 +57,7 @@ describe("buildApp", () => {
   });
 
   it("is what bin/app.ts runs", async () => {
-    vi.stubEnv("CDK_OUTDIR", mkdtempSync(join(tmpdir(), "allplay-bin-")));
+    vi.stubEnv("CDK_OUTDIR", mkdtempSync(join(tmpdir(), "chatterplay-bin-")));
     vi.stubEnv("CDK_CONTEXT_JSON", JSON.stringify(TEST_CONTEXT));
     await expect(import("../bin/app")).resolves.toBeDefined();
   });

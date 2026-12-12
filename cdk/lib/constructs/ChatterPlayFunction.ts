@@ -8,7 +8,7 @@ import { Construct } from "constructs";
 import { isProd, PROJECT_NAME, resourceName, type StageName } from "../config";
 import { BACKEND_DIR } from "../paths";
 
-export interface AllPlayFunctionProps {
+export interface ChatterPlayFunctionProps {
   stage: StageName;
   /** Lambda name from cdk-stacks.md section 4 without prefix or stage, for example `HealthApi`. */
   name: string;
@@ -25,7 +25,7 @@ export interface AllPlayFunctionProps {
   bundledFiles?: readonly string[];
   /**
    * One Lambda for the account rather than one per stage, such as
-   * `AllPlay-AndonCord`: no stage suffix and no STAGE variable. `stage` still
+   * `ChatterPlay-AndonCord`: no stage suffix and no STAGE variable. `stage` still
    * picks the log level.
    */
   accountWide?: boolean;
@@ -39,16 +39,16 @@ export const bundledFileCommands = (
 ): string[] => files.map((file) => `cp "${join(inputDir, "src", file)}" "${outputDir}/"`);
 
 /**
- * Node.js Lambda with All Play defaults (cdk-stacks.md section 3): Node.js 22
+ * Node.js Lambda with Chatter Play Games defaults (cdk-stacks.md section 3): Node.js 22
  * on arm64, minified with source maps, JSON logs in an explicit log group kept
  * 14 days, a stage-suffixed name, the STAGE variable, and a role that can
  * write only to its own log group.
  */
-export class AllPlayFunction extends Construct {
+export class ChatterPlayFunction extends Construct {
   readonly function: NodejsFunction;
   readonly logGroup: LogGroup;
 
-  constructor(scope: Construct, id: string, props: AllPlayFunctionProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayFunctionProps) {
     super(scope, id);
     const functionName =
       props.accountWide === true

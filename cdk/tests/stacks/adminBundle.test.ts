@@ -1,19 +1,19 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 describe("admin bundle", () => {
-  const stage = new AllPlayStage(testApp(), "Test", {
+  const stage = new ChatterPlayStage(testApp(), "Test", {
     stageName: "Test",
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
   });
   const app = Template.fromStack(stage.app);
 
-  it("serves the deployment routes from AllPlay-AdminApi behind AWS_IAM", () => {
+  it("serves the deployment routes from ChatterPlay-AdminApi behind AWS_IAM", () => {
     app.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-AdminApi-Test",
+      FunctionName: "ChatterPlay-AdminApi-Test",
       MemorySize: 512,
       Timeout: 10,
       Environment: { Variables: Match.objectLike({ IDENTITY_POOL_ID: Match.anyValue() }) },
@@ -33,7 +33,7 @@ describe("admin bundle", () => {
       });
   });
 
-  it("gives only the admin Lambda the pipeline calls, on the All Play pipeline", () => {
+  it("gives only the admin Lambda the pipeline calls, on the Chatter Play Games pipeline", () => {
     const policies = Object.entries(app.findResources("AWS::IAM::Policy")).filter(([, policy]) =>
       JSON.stringify(policy).includes("codepipeline:"),
     );
@@ -44,7 +44,7 @@ describe("admin bundle", () => {
     expect(text).toContain(
       '"codepipeline:ListActionExecutions","codepipeline:ListPipelineExecutions","codepipeline:StartPipelineExecution"',
     );
-    expect(text).toContain('{"Ref":"AWS::AccountId"},":AllPlay"');
+    expect(text).toContain('{"Ref":"AWS::AccountId"},":ChatterPlay"');
   });
 
   it("lets only the admin role invoke admin routes", () => {
@@ -56,7 +56,7 @@ describe("admin bundle", () => {
       );
     expect(invokers).toHaveLength(1);
     const adminRoleId = Object.entries(roles).find(([, role]) =>
-      JSON.stringify(role).includes("AllPlay-AdminRole-Test"),
+      JSON.stringify(role).includes("ChatterPlay-AdminRole-Test"),
     )?.[0];
     expect(invokers[0]).toContain(String(adminRoleId));
   });
@@ -72,7 +72,7 @@ describe("admin bundle", () => {
       '"cognito-idp:AdminDeleteUser","cognito-idp:AdminGetUser","cognito-idp:AdminLinkProviderForUser","cognito-idp:ListUsers"',
     );
     app.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-AdminApi-Test",
+      FunctionName: "ChatterPlay-AdminApi-Test",
       Environment: {
         Variables: Match.objectLike({
           PLAYERS_TABLE: Match.anyValue(),
@@ -91,7 +91,7 @@ describe("admin bundle", () => {
         AuthorizationType: "AWS_IAM",
       });
     app.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-AdminApi-Test",
+      FunctionName: "ChatterPlay-AdminApi-Test",
       Environment: {
         Variables: Match.objectLike({
           METRIC_ROLLUPS_TABLE: Match.anyValue(),

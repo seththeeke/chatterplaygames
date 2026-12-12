@@ -1,4 +1,4 @@
-# All Play
+# Chatter Play Games
 
 I recently had a friend who is in their 70s who loves to play Spider Solitaire. They said their Parkinsons recently has made it extremely difficult to use the mouse so I got the idea of a voice controlled version of the game compatible for those who have similar disabilities. So, I'd like to start with Spider Solitaire, but build a platform which can expand to several card games, using common functions and re-usable components, potentially expanding to non-card based games as well. 
 
@@ -10,7 +10,7 @@ The most important factor in this concept is accessibility, focusing specificall
 
 ### Overall
 
-At the onset, it will be a web based portal, allowing a user to go to allplaygames.com(or similar) and select a game, with their voice or with a mouse and easily setup a game session, focused on single player games for now, but also wanting to do multi-player games in the future, creating a clean separation between the game engine and the social aspects of the game, whether it be multi-player or not. They also need to be able to directly navigate to the game they play frequently, e.g. allplaygames.com/spider which automatically navigates them to their game to start. 
+At the onset, it will be a web based portal, allowing a user to go to chatterplaygames.com(or similar) and select a game, with their voice or with a mouse and easily setup a game session, focused on single player games for now, but also wanting to do multi-player games in the future, creating a clean separation between the game engine and the social aspects of the game, whether it be multi-player or not. They also need to be able to directly navigate to the game they play frequently, e.g. chatterplaygames.com/spider which automatically navigates them to their game to start. 
 
 We need some easy actions for increasing the size of the content on the page, such as Zoom In or Zoom Out on top of actual player actions. Additionally, we should be able to control the style of the page via voice for those with color blindness, such as change style to black and white, etc which is backed by specific stylesheets. 
 

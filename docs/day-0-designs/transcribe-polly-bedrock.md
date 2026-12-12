@@ -19,7 +19,7 @@ In scope:
 
 Out of scope, and unchanged by this spec:
 
-1. Storage. It stays in memory (`ALLPLAY_STORAGE=memory`); DynamoDB arrives with DM-3 and DM-4.
+1. Storage. It stays in memory (`CHATTERPLAY_STORAGE=memory`); DynamoDB arrives with DM-3 and DM-4.
 2. Deployed stages. The deployed web client keeps its own design: Transcribe streaming and Polly called from the browser with Identity Pool credentials (`action-decision.md` Sections 3.1 and 13, AD-9). The Bedrock `LlmClient` built here is the one the deployed decision Lambda will use (CDK-9); the Transcribe and Polly implementations here are local-server implementations only.
 3. Authentication, Identity Pool, IAM roles for Lambdas, and the Transcribe custom vocabulary resource (AD-6).
 
@@ -37,9 +37,9 @@ The composition root, `backend/src/local/providers.ts`, is the only file that co
 
 | Function | Setting | Branch today | Branch after this spec |
 |---|---|---|---|
-| `languageModel` | `ALLPLAY_LLM=bedrock` | `createUnavailableLlm("bedrock", ...)` | `createBedrockLlm(...)` |
-| `speechCandidates` | `ALLPLAY_SPEECH_IN=transcribe` | `createTypedOnly("Server-side Transcribe arrives with AD-15.")` | `[createTranscribe(...)]` |
-| `speechOutput` | `ALLPLAY_SPEECH_OUT=polly` | `createUnavailableTts("polly", ...)` | `createPolly(...)` |
+| `languageModel` | `CHATTERPLAY_LLM=bedrock` | `createUnavailableLlm("bedrock", ...)` | `createBedrockLlm(...)` |
+| `speechCandidates` | `CHATTERPLAY_SPEECH_IN=transcribe` | `createTypedOnly("Server-side Transcribe arrives with AD-15.")` | `[createTranscribe(...)]` |
+| `speechOutput` | `CHATTERPLAY_SPEECH_OUT=polly` | `createUnavailableTts("polly", ...)` | `createPolly(...)` |
 
 The `local-aws` preset in `backend/src/local/settings.ts` already selects `bedrock`, `transcribe` and `polly` with in-memory storage. It does not change.
 
@@ -66,7 +66,7 @@ File: `backend/src/service/decision/llm/bedrockConverse.ts`, exporting `createBe
 
 | Setting | Implementation |
 |---|---|
-| `ALLPLAY_LLM=bedrock` (the `local-aws` preset) | `createBedrockLlm({ modelId, region, timeoutMs })` |
+| `CHATTERPLAY_LLM=bedrock` (the `local-aws` preset) | `createBedrockLlm({ modelId, region, timeoutMs })` |
 
 ### 4.2 Behavior
 
@@ -89,10 +89,10 @@ File: `backend/src/service/decision/llm/bedrockConverse.ts`, exporting `createBe
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ALLPLAY_BEDROCK_MODEL` | `us.amazon.nova-2-lite-v1:0` | Model or inference profile id (`action-decision.md` Section 8) |
-| `ALLPLAY_AWS_REGION` | `us-east-1` | Region of all three clients |
+| `CHATTERPLAY_BEDROCK_MODEL` | `us.amazon.nova-2-lite-v1:0` | Model or inference profile id (`action-decision.md` Section 8) |
+| `CHATTERPLAY_AWS_REGION` | `us-east-1` | Region of all three clients |
 
-A model change is a configuration change only. Claude Haiku 5.5 on Bedrock is `ALLPLAY_BEDROCK_MODEL` set to its inference profile id, with no code change.
+A model change is a configuration change only. Claude Haiku 5.5 on Bedrock is `CHATTERPLAY_BEDROCK_MODEL` set to its inference profile id, with no code change.
 
 ## 5. Transcribe `SpeechToText`
 
@@ -104,7 +104,7 @@ File: `backend/src/service/speech/transcribe.ts`, exporting `createTranscribe(op
 
 | Setting | Implementation |
 |---|---|
-| `ALLPLAY_SPEECH_IN=transcribe` (the `local-aws` preset) | `[createTranscribe({ region, vocabularyName })]` |
+| `CHATTERPLAY_SPEECH_IN=transcribe` (the `local-aws` preset) | `[createTranscribe({ region, vocabularyName })]` |
 
 `auto` keeps its local order (macOS speech, then whisper.cpp). Transcribe runs only when it is chosen.
 
@@ -114,7 +114,7 @@ File: `backend/src/service/speech/transcribe.ts`, exporting `createTranscribe(op
 2. Batch Transcribe needs the audio in S3, so the local server uses Transcribe streaming (`StartStreamTranscription` through `@aws-sdk/client-transcribe-streaming`). This matches the deployed client's service and settings.
 3. The WAV header is checked (16 kHz, mono, 16-bit PCM) and removed. The PCM is sent as an audio stream in chunks of 100 ms (3,200 bytes), with `LanguageCode: en-US`, `MediaEncoding: pcm`, `MediaSampleRateHertz: 16000` and `EnablePartialResultsStabilization` with stability `high`.
 4. The transcript is the concatenation of the final (non-partial) result segments, trimmed. Silence gives an empty transcript, which the client already handles ("I didn't hear anything").
-5. `ALLPLAY_TRANSCRIBE_VOCABULARY` names a custom vocabulary when set. It is unset by default, because the stage vocabulary is created by AD-6.
+5. `CHATTERPLAY_TRANSCRIBE_VOCABULARY` names a custom vocabulary when set. It is unset by default, because the stage vocabulary is created by AD-6.
 6. Errors, timeouts (10,000 ms for a clip of at most 10 seconds) and missing credentials throw `SpeechUnavailableError`. The local server already answers that with 503 and the client's message.
 7. `status()` reports available when credentials resolve, with the detail "Amazon Transcribe streaming, en-US".
 
@@ -128,7 +128,7 @@ File: `backend/src/service/speech/polly.ts`, exporting `createPolly(options, cli
 
 | Setting | Implementation |
 |---|---|
-| `ALLPLAY_SPEECH_OUT=polly` (the `local-aws` preset) | `createPolly({ region, voiceId })` |
+| `CHATTERPLAY_SPEECH_OUT=polly` (the `local-aws` preset) | `createPolly({ region, voiceId })` |
 
 ### 6.2 Behavior
 
@@ -142,7 +142,7 @@ File: `backend/src/service/speech/polly.ts`, exporting `createPolly(options, cli
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ALLPLAY_POLLY_VOICE` | `Ruth` | Polly generative voice, the default of the `voiceId` preference (`data-model.md` Section 5) |
+| `CHATTERPLAY_POLLY_VOICE` | `Ruth` | Polly generative voice, the default of the `voiceId` preference (`data-model.md` Section 5) |
 
 ## 7. Credentials, Startup and Cost
 
@@ -156,10 +156,10 @@ File: `backend/src/service/speech/polly.ts`, exporting `createPolly(options, cli
 
 | Command | Effect |
 |---|---|
-| `npm run dev:aws` at the repository root | Runs `scripts/dev.mjs` with `ALLPLAY_PRESET=local-aws` and `AWS_PROFILE=allplays`. It stops running All Play processes and starts the local server and Vite, exactly as `npm run dev` does |
-| `ALLPLAY_PRESET=local-aws AWS_PROFILE=allplays npm run dev:server` in `backend/` | The local server alone with the AWS providers |
+| `npm run dev:aws` at the repository root | Runs `scripts/dev.mjs` with `CHATTERPLAY_PRESET=local-aws` and `AWS_PROFILE=allplays`. It stops running Chatter Play Games processes and starts the local server and Vite, exactly as `npm run dev` does |
+| `CHATTERPLAY_PRESET=local-aws AWS_PROFILE=allplays npm run dev:server` in `backend/` | The local server alone with the AWS providers |
 
-`GET /local/status` and the Voice Lab show `bedrock`, `transcribe` and `polly` as the providers, each with its availability. The capabilities stay independent, so any mix runs: for example `ALLPLAY_LLM=bedrock` with macOS speech and Kokoro, or Claude Code with Transcribe and Polly.
+`GET /local/status` and the Voice Lab show `bedrock`, `transcribe` and `polly` as the providers, each with its availability. The capabilities stay independent, so any mix runs: for example `CHATTERPLAY_LLM=bedrock` with macOS speech and Kokoro, or Claude Code with Transcribe and Polly.
 
 ### 7.3 Cost
 
@@ -180,9 +180,9 @@ Each leg ships with unit tests at the coverage CLAUDE.md requires. AWS clients a
 
 | Leg | Scope | Completes |
 |---|---|---|
-| TPB-1 | `bedrockConverse.ts`, the `languageModel` branch, `ALLPLAY_BEDROCK_MODEL` and `ALLPLAY_AWS_REGION` | AD-1 (Bedrock implementation) |
-| TPB-2 | `transcribe.ts`, the `speechCandidates` branch, `ALLPLAY_TRANSCRIBE_VOCABULARY` | AD-15 (Transcribe) |
-| TPB-3 | `polly.ts`, the generalized WAV writer, the `speechOutput` branch, `ALLPLAY_POLLY_VOICE` | AD-15 (Polly) |
+| TPB-1 | `bedrockConverse.ts`, the `languageModel` branch, `CHATTERPLAY_BEDROCK_MODEL` and `CHATTERPLAY_AWS_REGION` | AD-1 (Bedrock implementation) |
+| TPB-2 | `transcribe.ts`, the `speechCandidates` branch, `CHATTERPLAY_TRANSCRIBE_VOCABULARY` | AD-15 (Transcribe) |
+| TPB-3 | `polly.ts`, the generalized WAV writer, the `speechOutput` branch, `CHATTERPLAY_POLLY_VOICE` | AD-15 (Polly) |
 | TPB-4 | Root `npm run dev:aws`, the model access step in `docs/runbooks/bootstrap.md`, and the `local-development.md` setup table | LD presets |
 | TPB-5 | Acceptance run of Section 8, the Bedrock model decision, and progress notes in this spec, `action-decision.md` and `local-development.md` | |
 
@@ -198,6 +198,6 @@ Status as of 2026-11-20.
 | TPB-2 | Done | `transcribe.ts` and the shared `wav.ts`. A spoken "move three over to seven" transcribes to "Move 3 over to 7." in about 0.7 s |
 | TPB-3 | Done | `polly.ts`. A long reply synthesizes in about 0.3 s; Polly's WAV transcribed back through Transcribe returns the original sentence |
 | TPB-4 | Done | `npm run dev:aws`; the runbook step for Bedrock quotas |
-| TPB-5 | Done | The owner played a deployed voice game with Transcribe, Bedrock and Polly (2026-11-28). Earlier: `GET /local/status` reports all three AWS providers available. A mixed setup (`local-aws` with `ALLPLAY_LLM=claude-code`) took a spoken clip through Transcribe, proposed the right move, and spoke the reply with Polly. The voice playthrough and the Nova Micro decision follow once Bedrock calls are allowed |
+| TPB-5 | Done | The owner played a deployed voice game with Transcribe, Bedrock and Polly (2026-11-28). Earlier: `GET /local/status` reports all three AWS providers available. A mixed setup (`local-aws` with `CHATTERPLAY_LLM=claude-code`) took a spoken clip through Transcribe, proposed the right move, and spoke the reply with Polly. The voice playthrough and the Nova Micro decision follow once Bedrock calls are allowed |
 
 The only files changed outside Sections 4 to 7 were their tests, and two local server tests that had asserted the old "arrives with AD-15" placeholders.

@@ -1,8 +1,8 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../../lib/app";
-import { ALERT_EMAIL, ANDON_SERVICES } from "../../lib/stacks/AllPlayPipelineStack";
-import { AllPlayStage } from "../../lib/stage";
+import { ALERT_EMAIL, ANDON_SERVICES } from "../../lib/stacks/ChatterPlayPipelineStack";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 describe("andon cord", () => {
@@ -13,7 +13,7 @@ describe("andon cord", () => {
     for (const [suffix, service] of ANDON_SERVICES) {
       account.hasResourceProperties("AWS::Budgets::Budget", {
         Budget: Match.objectLike({
-          BudgetName: `AllPlay-${suffix}`,
+          BudgetName: `ChatterPlay-${suffix}`,
           BudgetLimit: { Amount: 20, Unit: "USD" },
           TimeUnit: "MONTHLY",
           CostFilters: { Service: [service] },
@@ -31,8 +31,8 @@ describe("andon cord", () => {
     }
   });
 
-  it("lets only AWS Budgets publish to the andon topic, which AllPlay-AndonCord receives", () => {
-    account.hasResourceProperties("AWS::SNS::Topic", { TopicName: "AllPlay-Andon" });
+  it("lets only AWS Budgets publish to the andon topic, which ChatterPlay-AndonCord receives", () => {
+    account.hasResourceProperties("AWS::SNS::Topic", { TopicName: "ChatterPlay-Andon" });
     account.hasResourceProperties("AWS::SNS::TopicPolicy", {
       Topics: [{ Ref: Match.stringLikeRegexp("^Andon") }],
       PolicyDocument: {
@@ -49,7 +49,7 @@ describe("andon cord", () => {
       TopicArn: { Ref: Match.stringLikeRegexp("^Andon") },
     });
     const functions = account.findResources("AWS::Lambda::Function", {
-      Properties: { FunctionName: "AllPlay-AndonCord" },
+      Properties: { FunctionName: "ChatterPlay-AndonCord" },
     });
     const [cord] = Object.values(functions) as {
       Properties: {
@@ -78,12 +78,12 @@ describe("andon cord", () => {
     expect(cordPolicy).toContain("iam:PutRolePolicy");
     for (const stage of ["Test", "Prod"])
       for (const role of ["GuestRole", "PlayerRole", "PlayerPlusRole", "AdminRole"])
-        expect(cordPolicy).toContain(`role/AllPlay-${role}-${stage}`);
+        expect(cordPolicy).toContain(`role/ChatterPlay-${role}-${stage}`);
   });
 });
 
 describe("andon flag in a stage", () => {
-  const stage = new AllPlayStage(testApp(), "Prod", {
+  const stage = new ChatterPlayStage(testApp(), "Prod", {
     stageName: "Prod",
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
@@ -101,13 +101,13 @@ describe("andon flag in a stage", () => {
   it("names the flag table to every API bundle but health", () => {
     for (const name of ["PlayerApi", "GameApi", "DecisionApi", "AdminApi"])
       app.hasResourceProperties("AWS::Lambda::Function", {
-        FunctionName: `AllPlay-${name}-Prod`,
+        FunctionName: `ChatterPlay-${name}-Prod`,
         Environment: {
           Variables: Match.objectLike({ SYSTEM_FLAGS_TABLE: Match.anyValue() }),
         },
       });
     const health = app.findResources("AWS::Lambda::Function", {
-      Properties: { FunctionName: "AllPlay-HealthApi-Prod" },
+      Properties: { FunctionName: "ChatterPlay-HealthApi-Prod" },
     });
     expect(JSON.stringify(health)).not.toContain("SYSTEM_FLAGS_TABLE");
   });

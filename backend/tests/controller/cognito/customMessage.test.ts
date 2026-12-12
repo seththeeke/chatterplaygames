@@ -20,11 +20,11 @@ type Result = { response: { emailSubject?: string; emailMessage?: string }; user
 describe("custom message trigger", () => {
   it("renders every email kind with Cognito's code placeholder in 32 px type", async () => {
     for (const [source, subject] of [
-      ["CustomMessage_SignUp", "Your All Play code"],
-      ["CustomMessage_ResendCode", "Your All Play code"],
-      ["CustomMessage_ForgotPassword", "Reset your All Play password"],
-      ["CustomMessage_UpdateUserAttribute", "Confirm your All Play email"],
-      ["CustomMessage_VerifyUserAttribute", "Confirm your All Play email"],
+      ["CustomMessage_SignUp", "Your Chatter Play Games code"],
+      ["CustomMessage_ResendCode", "Your Chatter Play Games code"],
+      ["CustomMessage_ForgotPassword", "Reset your Chatter Play Games password"],
+      ["CustomMessage_UpdateUserAttribute", "Confirm your Chatter Play Games email"],
+      ["CustomMessage_VerifyUserAttribute", "Confirm your Chatter Play Games email"],
     ] as const) {
       const result = (await handler(event(source))) as Result;
       expect(result.response.emailSubject).toBe(subject);

@@ -18,7 +18,7 @@ import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import { Construct } from "constructs";
 import { resourceName, type StageName } from "../config";
 
-export interface AllPlayApiProps {
+export interface ChatterPlayApiProps {
   stage: StageName;
   /** Web origins allowed by CORS, for example the stage's CloudFront URL. */
   allowedOrigins: string[];
@@ -49,13 +49,13 @@ const ACCESS_LOG = AccessLogFormat.custom(
  * throttling of 20 requests per second with burst 40. It is reached at its
  * default execute-api URL until a domain exists.
  */
-export class AllPlayApi extends Construct {
+export class ChatterPlayApi extends Construct {
   readonly api: HttpApi;
   readonly stage: HttpStage;
   /** Bundle routes by route key, for settings that name them. */
   private readonly routes = new Map<string, HttpRoute>();
 
-  constructor(scope: Construct, id: string, props: AllPlayApiProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayApiProps) {
     super(scope, id);
     this.api = new HttpApi(this, "Api", {
       apiName: resourceName("Api", props.stage),

@@ -143,12 +143,12 @@ describe("game page", () => {
     act(() => {
       pauseSignal.set(true);
     });
-    expect(screen.getByRole("alert")).toHaveTextContent("All Play is paused right now.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Chatter Play Games is paused right now.");
     expect(screen.queryByRole("region", { name: "Card table" })).not.toBeInTheDocument();
     act(() => {
       pauseSignal.set(false);
     });
     expect(await screen.findByRole("region", { name: "Card table" })).toBeInTheDocument();
-    expect(screen.queryByText("All Play is paused right now.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Chatter Play Games is paused right now.")).not.toBeInTheDocument();
   });
 });

@@ -2,7 +2,7 @@
 
 Status: Day 0 design, 2026-11-17.
 
-This folder holds the day 0 specification of All Play. Read the documents in this order:
+This folder holds the day 0 specification of Chatter Play Games. Read the documents in this order:
 
 | Document | Contents |
 |---|---|
@@ -37,7 +37,7 @@ The prototype runs entirely in the web app's in-memory mode, with mock data shap
 
 | Leg | Scope |
 |---|---|
-| WA-1 | API contract models in `backend/src/models/api/` for every route in the specs, and the `@allplay/api-models` alias |
+| WA-1 | API contract models in `backend/src/models/api/` for every route in the specs, and the `@chatterplay/api-models` alias |
 | WA-2 | App shell: routes and tier guards, `config.ts`, theme stylesheets and tokens, zoom scaling, default large type and oversized controls |
 | WA-3 | Home page with large game tiles, voice and keyboard navigable; direct routes such as `/spider` |
 | WA-4 | Game page for Spider Solitaire rendering a mock session envelope: columns with numbers, stock, completed runs, header, proposal banner, choices, blocked banner |
@@ -53,9 +53,9 @@ Before any phase builds application features (authentication onward), the delive
 
 | Leg | Scope |
 |---|---|
-| CDK-5 | `AllPlayPipeline`: GitHub source, synth with lint and unit tests, self-mutate, Test and Prod stages, schedule, budget, alert topic; `docs/runbooks/bootstrap.md` |
+| CDK-5 | `ChatterPlayPipeline`: GitHub source, synth with lint and unit tests, self-mutate, Test and Prod stages, schedule, budget, alert topic; `docs/runbooks/bootstrap.md` |
 | CDK-6 | `WebHosting` construct; the web app (the phase 3 prototype in in-memory mode) served from each stage's default CloudFront URL |
-| SK-1 | Sample backend slice: the `AllPlayFunction` and `AllPlayApi` constructs, the dedicated `AllPlay-HealthApi-<Stage>` Lambda behind the public route `GET /v1/health` on the API's default URL, and the web app's `/health` page that calls it |
+| SK-1 | Sample backend slice: the `ChatterPlayFunction` and `ChatterPlayApi` constructs, the dedicated `ChatterPlay-HealthApi-<Stage>` Lambda behind the public route `GET /v1/health` on the API's default URL, and the web app's `/health` page that calls it |
 | SK-2 | Integration tests for `GET /v1/health` and a smoke test of the stage's CloudFront URL, run by the pipeline against Test before Prod deploys, then the same read-only check against Prod |
 | SK-3 | A recorded green pipeline run from a push through Prod, with the runbook updated from what was learned |
 
@@ -102,7 +102,7 @@ Phase 7 status (2026-11-28): TPB-5 is done; the owner played a deployed voice ga
 
 | Leg | Scope |
 |---|---|
-| IOS-1 | Xcode project, `AllPlayKit` package, SwiftLint, CI build |
+| IOS-1 | Xcode project, `ChatterPlayKit` package, SwiftLint, CI build |
 | IOS-2 | Amplify Swift configuration, guest credentials, signed API client, contract fixture tests |
 | IOS-3 | Home and Spider game screens rendering the session envelope; tap and drag play |
 | IOS-4 | Apple Speech capture, decision flow, confirmation, Polly playback |

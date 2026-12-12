@@ -13,7 +13,7 @@ const COMMANDS: [string, string][] = [
   ['"yes" or "no"', "Confirm or cancel what was heard."],
   ['"zoom in" or "zoom out"', "Make everything bigger or smaller."],
   ['"high contrast", "black and white", "four color", "dark"', "Change the colors."],
-  ['"new game", "go home", "settings"', "Move around All Play."],
+  ['"new game", "go home", "settings"', "Move around Chatter Play Games."],
 ];
 
 const KEYS: [string, string][] = [
@@ -81,7 +81,7 @@ export function HelpPage(): React.JSX.Element {
       </section>
       <p className="text-2xl">
         <Link className="underline" to="/privacy">
-          Privacy: what All Play keeps and how to delete it
+          Privacy: what Chatter Play Games keeps and how to delete it
         </Link>
       </p>
     </main>

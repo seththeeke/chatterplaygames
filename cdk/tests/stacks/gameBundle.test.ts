@@ -1,20 +1,20 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { gameRoutes } from "../../../backend/src/controller/web-api/game/gameRoutes";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 describe("game bundle", () => {
-  const stage = new AllPlayStage(testApp(), "Test", {
+  const stage = new ChatterPlayStage(testApp(), "Test", {
     stageName: "Test",
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
   });
   const app = Template.fromStack(stage.app);
 
-  it("serves the catalog and session routes from AllPlay-GameApi behind AWS_IAM", () => {
+  it("serves the catalog and session routes from ChatterPlay-GameApi behind AWS_IAM", () => {
     app.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-GameApi-Test",
+      FunctionName: "ChatterPlay-GameApi-Test",
       MemorySize: 1024,
       Timeout: 10,
       Environment: {
@@ -41,7 +41,7 @@ describe("game bundle", () => {
             .PolicyDocument.Statement,
       )
       .map((statement) => JSON.stringify(statement));
-    /* Three table statements, the counters, the andon flag and the game count, plus the log grant every AllPlayFunction carries. */
+    /* Three table statements, the counters, the andon flag and the game count, plus the log grant every ChatterPlayFunction carries. */
     expect(statements).toHaveLength(7);
     expect(statements.find((statement) => statement.includes("Players"))).toContain(
       '"Action":["dynamodb:GetItem","dynamodb:UpdateItem"]',
@@ -65,7 +65,7 @@ describe("game bundle", () => {
       ["Prod", "5/DAY"],
     ] as const) {
       const template = Template.fromStack(
-        new AllPlayStage(testApp(), stage, {
+        new ChatterPlayStage(testApp(), stage, {
           stageName: stage,
           webAssetPath: WEB_FIXTURE,
           env: { region: "us-east-1" },
@@ -73,7 +73,7 @@ describe("game bundle", () => {
       );
       for (const name of ["GameApi", "PlayerApi", "AdminApi"])
         template.hasResourceProperties("AWS::Lambda::Function", {
-          FunctionName: `AllPlay-${name}-${stage}`,
+          FunctionName: `ChatterPlay-${name}-${stage}`,
           Environment: { Variables: Match.objectLike({ DEFAULT_GAME_LIMIT: limit }) },
         });
     }

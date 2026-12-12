@@ -25,7 +25,7 @@ PAYLOAD=$(printf '{"operatorTask":"MERGE_ACCOUNTS","primaryPlayerId":"%s","dupli
 OUT=$(mktemp)
 trap 'rm -f "$OUT"' EXIT
 aws lambda invoke --profile allplays --region us-east-1 \
-  --function-name "AllPlay-AdminApi-${STAGE}" --cli-binary-format raw-in-base64-out \
+  --function-name "ChatterPlay-AdminApi-${STAGE}" --cli-binary-format raw-in-base64-out \
   --payload "$PAYLOAD" "$OUT" >/dev/null
 cat "$OUT"
 echo

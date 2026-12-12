@@ -2,11 +2,11 @@ import { CfnOutput, Stack, type StackProps } from "aws-cdk-lib";
 import { AccountRootPrincipal, PolicyStatement, Role } from "aws-cdk-lib/aws-iam";
 import type { Construct } from "constructs";
 import { isProd, resourceName, type StageName } from "../config";
-import { AllPlayTable } from "../constructs/AllPlayTable";
-import { AllPlayUserPool } from "../constructs/AllPlayUserPool";
+import { ChatterPlayTable } from "../constructs/ChatterPlayTable";
+import { ChatterPlayUserPool } from "../constructs/ChatterPlayUserPool";
 import { FederationSecret } from "../constructs/FederationSecret";
 
-export interface AllPlayStatefulStackProps extends StackProps {
+export interface ChatterPlayStatefulStackProps extends StackProps {
   stage: StageName;
 }
 
@@ -15,32 +15,32 @@ export interface AllPlayStatefulStackProps extends StackProps {
  * Identity Pool (cdk-stacks.md section 2). Termination protection is on in
  * Prod. Resources are added by the DM-* and AA-* legs.
  */
-export class AllPlayStatefulStack extends Stack {
+export class ChatterPlayStatefulStack extends Stack {
   readonly stage: StageName;
   /** Google and Apple sign-in credentials, set by hand (authn-authz.md section 3.1); the User Pool reads them in AA-3. */
   readonly federation: FederationSecret;
   /** Guests and accounts (data-model.md section 4). */
-  readonly players: AllPlayTable;
+  readonly players: ChatterPlayTable;
   /** Layered preferences (data-model.md section 5). */
-  readonly preferences: AllPlayTable;
+  readonly preferences: ChatterPlayTable;
   /** Single-use merge proofs, kept 10 minutes (data-model.md section 9). */
-  readonly mergeTokens: AllPlayTable;
+  readonly mergeTokens: ChatterPlayTable;
   /** One game from deal to finish (data-model.md section 6). */
-  readonly gameSessions: AllPlayTable;
+  readonly gameSessions: ChatterPlayTable;
   /** Which sessions a player sits in, with the resume index (data-model.md section 7). */
-  readonly seatAssignments: AllPlayTable;
+  readonly seatAssignments: ChatterPlayTable;
   /** Results per player, game and variant (data-model.md section 8). */
-  readonly playerStats: AllPlayTable;
+  readonly playerStats: ChatterPlayTable;
   /** Per-player decision counters (data-model.md section 10). */
-  readonly rateLimits: AllPlayTable;
+  readonly rateLimits: ChatterPlayTable;
   /** Daily aggregates for /admin (data-model.md section 11). */
-  readonly metricRollups: AllPlayTable;
+  readonly metricRollups: ChatterPlayTable;
   /** The game speaker conversation of each session (conversational-ai.md section 6). */
-  readonly conversationMessages: AllPlayTable;
+  readonly conversationMessages: ChatterPlayTable;
   /** Stage-wide switches such as the andon cord (data-model.md section 14). */
-  readonly systemFlags: AllPlayTable;
+  readonly systemFlags: ChatterPlayTable;
   /** Accounts and groups (authn-authz.md section 3). */
-  readonly users: AllPlayUserPool;
+  readonly users: ChatterPlayUserPool;
   readonly playersTableName: CfnOutput;
   readonly preferencesTableName: CfnOutput;
   readonly mergeTokensTableName: CfnOutput;
@@ -53,11 +53,11 @@ export class AllPlayStatefulStack extends Stack {
   readonly systemFlagsTableName: CfnOutput;
   readonly userPoolId: CfnOutput;
 
-  constructor(scope: Construct, id: string, props: AllPlayStatefulStackProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayStatefulStackProps) {
     super(scope, id, { ...props, terminationProtection: isProd(props.stage) });
     this.stage = props.stage;
     this.federation = new FederationSecret(this, "Federation", { stage: props.stage });
-    this.players = new AllPlayTable(this, "Players", {
+    this.players = new ChatterPlayTable(this, "Players", {
       stage: props.stage,
       entity: "Players",
       partitionKey: { name: "playerId" },
@@ -71,26 +71,26 @@ export class AllPlayStatefulStack extends Stack {
         },
       ],
     });
-    this.preferences = new AllPlayTable(this, "Preferences", {
+    this.preferences = new ChatterPlayTable(this, "Preferences", {
       stage: props.stage,
       entity: "Preferences",
       partitionKey: { name: "playerId" },
       sortKey: { name: "scope" },
       timeToLiveAttribute: "ttl",
     });
-    this.mergeTokens = new AllPlayTable(this, "MergeTokens", {
+    this.mergeTokens = new ChatterPlayTable(this, "MergeTokens", {
       stage: props.stage,
       entity: "MergeTokens",
       partitionKey: { name: "tokenHash" },
       timeToLiveAttribute: "ttl",
     });
-    this.gameSessions = new AllPlayTable(this, "GameSessions", {
+    this.gameSessions = new ChatterPlayTable(this, "GameSessions", {
       stage: props.stage,
       entity: "GameSessions",
       partitionKey: { name: "sessionId" },
       timeToLiveAttribute: "ttl",
     });
-    this.seatAssignments = new AllPlayTable(this, "SeatAssignments", {
+    this.seatAssignments = new ChatterPlayTable(this, "SeatAssignments", {
       stage: props.stage,
       entity: "SeatAssignments",
       partitionKey: { name: "playerId" },
@@ -105,40 +105,42 @@ export class AllPlayStatefulStack extends Stack {
         },
       ],
     });
-    this.playerStats = new AllPlayTable(this, "PlayerStats", {
+    this.playerStats = new ChatterPlayTable(this, "PlayerStats", {
       stage: props.stage,
       entity: "PlayerStats",
       partitionKey: { name: "playerId" },
       sortKey: { name: "statsKey" },
       timeToLiveAttribute: "ttl",
     });
-    this.rateLimits = new AllPlayTable(this, "RateLimits", {
+    this.rateLimits = new ChatterPlayTable(this, "RateLimits", {
       stage: props.stage,
       entity: "RateLimits",
       partitionKey: { name: "counterKey" },
       timeToLiveAttribute: "ttl",
     });
-    this.metricRollups = new AllPlayTable(this, "MetricRollups", {
+    this.metricRollups = new ChatterPlayTable(this, "MetricRollups", {
       stage: props.stage,
       entity: "MetricRollups",
       partitionKey: { name: "rollupType" },
       sortKey: { name: "period" },
     });
-    this.conversationMessages = new AllPlayTable(this, "ConversationMessages", {
+    this.conversationMessages = new ChatterPlayTable(this, "ConversationMessages", {
       stage: props.stage,
       entity: "ConversationMessages",
       partitionKey: { name: "sessionId" },
       sortKey: { name: "messageId" },
       timeToLiveAttribute: "ttl",
     });
-    this.systemFlags = new AllPlayTable(this, "SystemFlags", {
+    this.systemFlags = new ChatterPlayTable(this, "SystemFlags", {
       stage: props.stage,
       entity: "SystemFlags",
       partitionKey: { name: "flagId" },
     });
-    const domainSuffix = this.node.tryGetContext("allplay:authDomainSuffix") as string | undefined;
-    if (domainSuffix === undefined) throw new Error("Set allplay:authDomainSuffix in cdk.json.");
-    this.users = new AllPlayUserPool(this, "Users", {
+    const domainSuffix = this.node.tryGetContext("chatterplay:authDomainSuffix") as
+      string | undefined;
+    if (domainSuffix === undefined)
+      throw new Error("Set chatterplay:authDomainSuffix in cdk.json.");
+    this.users = new ChatterPlayUserPool(this, "Users", {
       stage: props.stage,
       domainSuffix,
       players: this.players.table,

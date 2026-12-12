@@ -30,7 +30,7 @@ describe("loadConfig", () => {
       userPoolClientId: "client",
       identityPoolId: "us-east-1:pool",
       oauthDomain: "allplay-test-000000000000.auth.us-east-1.amazoncognito.com",
-      transcribeVocabularyName: "allplay-vocabulary-test",
+      transcribeVocabularyName: "chatterplay-vocabulary-test",
     };
     await expect(loadConfig(respond(live))).resolves.toEqual(live);
   });

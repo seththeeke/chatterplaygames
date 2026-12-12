@@ -17,7 +17,7 @@ const server = { close: () => undefined } as { close: () => void };
 
 beforeAll(async () => {
   providers = await createLocalProviders(
-    resolveSettings({ ALLPLAY_PRESET: "continuous-integration" }),
+    resolveSettings({ CHATTERPLAY_PRESET: "continuous-integration" }),
     {},
     {
       speechCandidates: [
@@ -41,7 +41,7 @@ const decide = (transcript: string, caller?: string) =>
     method: "POST",
     headers: {
       "content-type": "application/json",
-      ...(caller === undefined ? {} : { "x-allplay-dev-caller": caller }),
+      ...(caller === undefined ? {} : { "x-chatterplay-dev-caller": caller }),
     },
     body: JSON.stringify({
       transcript,
@@ -58,7 +58,9 @@ describe("local server", () => {
     expect(response.headers.get("access-control-allow-origin")).toBe("http://localhost:5173");
     const preflight = await fetch(`${base}/v1/decisions`, { method: "OPTIONS" });
     expect(preflight.status).toBe(204);
-    expect(preflight.headers.get("access-control-allow-headers")).toContain("x-allplay-dev-caller");
+    expect(preflight.headers.get("access-control-allow-headers")).toContain(
+      "x-chatterplay-dev-caller",
+    );
     expect(preflight.headers.get("access-control-allow-headers")).toContain("x-amz-user-agent");
   });
 
@@ -135,7 +137,7 @@ describe("local server", () => {
     expect(
       (
         await fetch(`${base}/v1/sessions/current?gameId=spider-solitaire`, {
-          headers: { "x-allplay-dev-caller": "someone-else" },
+          headers: { "x-chatterplay-dev-caller": "someone-else" },
         })
       ).status,
     ).toBe(404);
@@ -211,7 +213,7 @@ describe("local server", () => {
 
   it("answers 503 when speech output is not set up, and lists nothing spoken", async () => {
     const off = await createLocalProviders(
-      resolveSettings({ ALLPLAY_PRESET: "continuous-integration" }),
+      resolveSettings({ CHATTERPLAY_PRESET: "continuous-integration" }),
       {},
       { logger, textToSpeech: createUnavailableTts("kokoro", "Run setup.") },
     );
@@ -225,7 +227,7 @@ describe("local server", () => {
     expect(response.status).toBe(503);
     expect(await (await fetch(`${url}/local/speech/spoken`)).json()).toEqual({ spoken: [] });
     const failing = await createLocalProviders(
-      resolveSettings({ ALLPLAY_PRESET: "continuous-integration" }),
+      resolveSettings({ CHATTERPLAY_PRESET: "continuous-integration" }),
       {},
       {
         logger,
@@ -256,8 +258,8 @@ describe("local server", () => {
       (await (await createLocalProviders(resolveSettings(env), env, { logger })).status())["llm"];
     expect(
       await status({
-        ALLPLAY_LLM: "claude-code",
-        ALLPLAY_CLAUDE_BIN: "definitely-not-claude-allplay",
+        CHATTERPLAY_LLM: "claude-code",
+        CHATTERPLAY_CLAUDE_BIN: "definitely-not-claude-chatterplay",
       }),
     ).toMatchObject({ provider: "claude-code", available: false });
     const speechOut = async (env: Record<string, string>) =>
@@ -265,22 +267,24 @@ describe("local server", () => {
         "speechOut"
       ];
     expect(
-      await speechOut({ ALLPLAY_SPEECH_OUT: "polly", ALLPLAY_POLLY_VOICE: "Matthew" }),
+      await speechOut({ CHATTERPLAY_SPEECH_OUT: "polly", CHATTERPLAY_POLLY_VOICE: "Matthew" }),
     ).toMatchObject({ provider: "polly" });
     expect(
-      await speechOut({ ALLPLAY_SPEECH_OUT: "kokoro", ALLPLAY_KOKORO_VOICE: "am_adam" }),
+      await speechOut({ CHATTERPLAY_SPEECH_OUT: "kokoro", CHATTERPLAY_KOKORO_VOICE: "am_adam" }),
     ).toMatchObject({
       provider: "kokoro",
     });
     /* Availability depends on the machine's AWS credentials, so only the provider is asserted. */
-    expect(await status({ ALLPLAY_LLM: "bedrock", ALLPLAY_BEDROCK_MODEL: "m" })).toMatchObject({
+    expect(
+      await status({ CHATTERPLAY_LLM: "bedrock", CHATTERPLAY_BEDROCK_MODEL: "m" }),
+    ).toMatchObject({
       provider: "bedrock",
     });
     expect(
       await status({
-        ALLPLAY_LLM: "claude-api",
+        CHATTERPLAY_LLM: "claude-api",
         ANTHROPIC_API_KEY: "test-key",
-        ALLPLAY_CLAUDE_MODEL: "m",
+        CHATTERPLAY_CLAUDE_MODEL: "m",
       }),
     ).toMatchObject({ provider: "claude-api", available: true, detail: "Claude API, model m." });
   });
@@ -288,7 +292,7 @@ describe("local server", () => {
   it("plays a voice turn end to end: decide, then resolve", async () => {
     const texts = new Map<string, string>();
     const scripted = await createLocalProviders(
-      resolveSettings({ ALLPLAY_PRESET: "continuous-integration" }),
+      resolveSettings({ CHATTERPLAY_PRESET: "continuous-integration" }),
       {},
       {
         logger,
@@ -343,7 +347,7 @@ describe("local server", () => {
 
   it("reports unavailable speech with 503", async () => {
     const typed = await createLocalProviders(
-      resolveSettings({ ALLPLAY_PRESET: "continuous-integration" }),
+      resolveSettings({ CHATTERPLAY_PRESET: "continuous-integration" }),
       {},
       { logger },
     );
@@ -366,7 +370,7 @@ describe("event adapter", () => {
         method: "POST",
         path: "/v1/decisions",
         query: "a=1",
-        headers: { "x-allplay-dev-caller": "pat", accept: ["a", "b"] as unknown as string },
+        headers: { "x-chatterplay-dev-caller": "pat", accept: ["a", "b"] as unknown as string },
         body: Buffer.from("{}"),
       },
       () => "req-1",
@@ -396,14 +400,14 @@ describe("event adapter", () => {
       }),
     ).not.toHaveProperty("body");
     const guest = { tier: "guest", id: DEFAULT_DEV_CALLER };
-    expect(devCaller({ "x-allplay-dev-caller": "bad caller!" })).toEqual(guest);
-    expect(devCaller({ "x-allplay-dev-caller": "boss:pat" })).toEqual(guest);
+    expect(devCaller({ "x-chatterplay-dev-caller": "bad caller!" })).toEqual(guest);
+    expect(devCaller({ "x-chatterplay-dev-caller": "boss:pat" })).toEqual(guest);
     expect(devCaller({})).toEqual(guest);
-    expect(devCaller({ "x-allplay-dev-caller": "player:pat" })).toEqual({
+    expect(devCaller({ "x-chatterplay-dev-caller": "player:pat" })).toEqual({
       tier: "player",
       id: "pat",
     });
-    expect(devCaller({ "x-allplay-dev-caller": "admin:root" })).toEqual({
+    expect(devCaller({ "x-chatterplay-dev-caller": "admin:root" })).toEqual({
       tier: "admin",
       id: "root",
     });

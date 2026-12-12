@@ -55,7 +55,7 @@ describe("WebHosting", () => {
   it("rewrites extensionless paths to index.html", () => {
     const { template } = synth();
     template.hasResourceProperties("AWS::CloudFront::Function", {
-      Name: "AllPlay-SpaRewrite-Test",
+      Name: "ChatterPlay-SpaRewrite-Test",
       FunctionCode: Match.stringLikeRegexp('request.uri = "/index.html"'),
     });
   });
@@ -83,7 +83,7 @@ describe("WebHosting", () => {
     const { template } = synth();
     template.hasResourceProperties("AWS::CloudFront::ResponseHeadersPolicy", {
       ResponseHeadersPolicyConfig: Match.objectLike({
-        Name: "AllPlay-WebHeaders-Test",
+        Name: "ChatterPlay-WebHeaders-Test",
         SecurityHeadersConfig: Match.objectLike({
           ContentSecurityPolicy: {
             ContentSecurityPolicy: Match.stringLikeRegexp(

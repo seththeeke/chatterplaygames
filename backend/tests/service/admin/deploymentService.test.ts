@@ -37,11 +37,13 @@ describe("deployment service", () => {
 
   it("names the trigger from who started the run", () => {
     expect(
-      triggerOf("arn:aws:sts::1:assumed-role/AllPlayPipeline-SchedulerRoleForTarget20816-X/abc"),
+      triggerOf(
+        "arn:aws:sts::1:assumed-role/ChatterPlayPipeline-SchedulerRoleForTarget20816-X/abc",
+      ),
     ).toBe("SCHEDULE");
     expect(
       triggerOf(
-        "arn:aws:sts::1:assumed-role/AllPlayApp-Prod-AdminApiRoleC6E9-x/AllPlay-AdminApi-Prod",
+        "arn:aws:sts::1:assumed-role/AllPlayApp-Prod-AdminApiRoleC6E9-x/ChatterPlay-AdminApi-Prod",
       ),
     ).toBe("ADMIN");
     expect(triggerOf("arn:aws:iam::1:user/someone")).toBe("MANUAL");

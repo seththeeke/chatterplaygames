@@ -26,11 +26,11 @@ describe("CodePipeline deployments", () => {
         ],
       }),
     );
-    const pipeline = createCodePipelineDeployments("AllPlay", { send });
+    const pipeline = createCodePipelineDeployments("ChatterPlay", { send });
     const runs = await pipeline.recentRuns(20);
     expect(send.mock.calls[0]?.[0]).toBeInstanceOf(ListPipelineExecutionsCommand);
     expect((send.mock.calls[0]?.[0] as ListPipelineExecutionsCommand).input).toEqual({
-      pipelineName: "AllPlay",
+      pipelineName: "ChatterPlay",
       maxResults: 20,
     });
     expect(runs.map((run) => [run.executionId, run.status, run.startedBy])).toEqual([
@@ -40,7 +40,7 @@ describe("CodePipeline deployments", () => {
     ]);
     expect(runs[1]?.lastUpdatedAt).toEqual(T);
     expect(runs[2]?.startedAt.getTime()).toBe(0);
-    const empty = createCodePipelineDeployments("AllPlay", { send: () => Promise.resolve({}) });
+    const empty = createCodePipelineDeployments("ChatterPlay", { send: () => Promise.resolve({}) });
     expect(await empty.recentRuns(1)).toEqual([]);
   });
 
@@ -53,7 +53,7 @@ describe("CodePipeline deployments", () => {
       })
       .mockResolvedValueOnce({ actionExecutionDetails: [{ stageName: "Build" }] })
       .mockResolvedValueOnce({});
-    const pipeline = createCodePipelineDeployments("AllPlay", { send });
+    const pipeline = createCodePipelineDeployments("ChatterPlay", { send });
     expect(await pipeline.actionsOf("e-1")).toEqual([
       { stageName: "Source", status: "Succeeded", startedAt: T },
       { stageName: "Build", status: "Unknown", startedAt: new Date(0) },
@@ -61,7 +61,7 @@ describe("CodePipeline deployments", () => {
     const second = send.mock.calls[1]?.[0] as ListActionExecutionsCommand;
     expect(second).toBeInstanceOf(ListActionExecutionsCommand);
     expect(second.input).toEqual({
-      pipelineName: "AllPlay",
+      pipelineName: "ChatterPlay",
       filter: { pipelineExecutionId: "e-1" },
       nextToken: "n",
     });
@@ -73,7 +73,7 @@ describe("CodePipeline deployments", () => {
       .fn()
       .mockResolvedValueOnce({ pipelineExecutionId: "e-9" })
       .mockResolvedValueOnce({});
-    const pipeline = createCodePipelineDeployments("AllPlay", { send });
+    const pipeline = createCodePipelineDeployments("ChatterPlay", { send });
     expect(await pipeline.start()).toBe("e-9");
     expect(send.mock.calls[0]?.[0]).toBeInstanceOf(StartPipelineExecutionCommand);
     await expect(pipeline.start()).rejects.toThrow("no execution id");

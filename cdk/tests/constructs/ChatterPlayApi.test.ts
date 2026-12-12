@@ -2,18 +2,18 @@ import { Duration, Stack } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { AwsSolutionsChecks } from "cdk-nag";
 import { describe, expect, it } from "vitest";
-import { AllPlayApi } from "../../lib/constructs/AllPlayApi";
-import { AllPlayFunction } from "../../lib/constructs/AllPlayFunction";
+import { ChatterPlayApi } from "../../lib/constructs/ChatterPlayApi";
+import { ChatterPlayFunction } from "../../lib/constructs/ChatterPlayFunction";
 import { testApp } from "../testApp";
 
 function synth() {
   const app = testApp();
   const stack = new Stack(app, "ApiStack", { env: { region: "us-east-1" } });
-  const api = new AllPlayApi(stack, "Api", {
+  const api = new ChatterPlayApi(stack, "Api", {
     stage: "Test",
     allowedOrigins: ["https://example.cloudfront.net"],
   });
-  const fn = new AllPlayFunction(stack, "HealthApi", {
+  const fn = new ChatterPlayFunction(stack, "HealthApi", {
     stage: "Test",
     name: "HealthApi",
     entry: "controller/web-api/health/handler.ts",
@@ -28,11 +28,11 @@ function synth() {
   return { stack, api, template: Template.fromStack(stack) };
 }
 
-describe("AllPlayApi", () => {
+describe("ChatterPlayApi", () => {
   it("creates a stage-named HTTP API with CORS for the web origins", () => {
     const { template } = synth();
     template.hasResourceProperties("AWS::ApiGatewayV2::Api", {
-      Name: "AllPlay-Api-Test",
+      Name: "ChatterPlay-Api-Test",
       ProtocolType: "HTTP",
       CorsConfiguration: Match.objectLike({
         AllowOrigins: ["https://example.cloudfront.net"],
@@ -74,8 +74,8 @@ describe("AllPlayApi", () => {
 
   it("throttles a bundle route on the stage only after the route exists", () => {
     const stack = new Stack(testApp(), "Throttled", { env: { region: "us-east-1" } });
-    const api = new AllPlayApi(stack, "Api", { stage: "Test", allowedOrigins: ["https://x"] });
-    const fn = new AllPlayFunction(stack, "DecisionApi", {
+    const api = new ChatterPlayApi(stack, "Api", { stage: "Test", allowedOrigins: ["https://x"] });
+    const fn = new ChatterPlayFunction(stack, "DecisionApi", {
       stage: "Test",
       name: "DecisionApi",
       entry: "controller/web-api/health/handler.ts",

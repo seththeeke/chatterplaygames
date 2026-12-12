@@ -21,7 +21,7 @@ export interface AndonCheck {
 }
 
 /** The reply to every stopped route while the cord is pulled. */
-export const ANDON_MESSAGE = "All Play is paused right now. Please try again later.";
+export const ANDON_MESSAGE = "Chatter Play Games is paused right now. Please try again later.";
 
 /** A controller returns a status and body; a thrown GameSessionError becomes its error response. */
 export type Controller = (request: RouteRequest) => Promise<[number, unknown]>;

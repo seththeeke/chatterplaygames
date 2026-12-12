@@ -37,7 +37,7 @@ export class FederationSecret extends Construct {
     const secret = new Secret(this, "Secret", {
       secretName: `allplay/${props.stage.toLowerCase()}/federation`,
       description:
-        "Google and Apple sign-in credentials for All Play. Set the values in the console; never commit them.",
+        "Google and Apple sign-in credentials for Chatter Play Games. Set the values in the console; never commit them.",
       secretObjectValue: Object.fromEntries(
         FEDERATION_FIELDS.map((field) => [field, SecretValue.unsafePlainText(PENDING)]),
       ),

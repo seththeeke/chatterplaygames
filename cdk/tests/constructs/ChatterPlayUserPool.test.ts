@@ -1,10 +1,10 @@
 import { Template, Match } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 function synth(stageName: "Test" | "Prod") {
-  const stage = new AllPlayStage(testApp(), stageName, {
+  const stage = new ChatterPlayStage(testApp(), stageName, {
     stageName,
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
@@ -29,7 +29,7 @@ describe("User Pool", () => {
       (stage === "Test" ? synth("Test") : prod).stateful.hasResourceProperties(
         "AWS::Lambda::Function",
         {
-          FunctionName: `AllPlay-CognitoPreSignUp-${stage}`,
+          FunctionName: `ChatterPlay-CognitoPreSignUp-${stage}`,
           Environment: { Variables: Match.objectLike({ ACCESS_MODE: mode }) },
         },
       );
@@ -38,7 +38,7 @@ describe("User Pool", () => {
   it("signs in by email with the spec's password policy, emailed codes and email-only recovery", () => {
     const { stateful } = synth("Test");
     stateful.hasResourceProperties("AWS::Cognito::UserPool", {
-      UserPoolName: "AllPlay-Users-Test",
+      UserPoolName: "ChatterPlay-Users-Test",
       UserPoolTier: "ESSENTIALS",
       UsernameAttributes: ["email"],
       AutoVerifiedAttributes: ["email"],
@@ -60,7 +60,7 @@ describe("User Pool", () => {
     });
     stateful.hasResource("AWS::Cognito::UserPool", { DeletionPolicy: "Retain" });
     stateful.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-CognitoCustomMessage-Test",
+      FunctionName: "ChatterPlay-CognitoCustomMessage-Test",
     });
     expect(
       synth("Prod").stateful.findResources("AWS::Cognito::UserPool", {
@@ -80,9 +80,9 @@ describe("User Pool", () => {
       },
     });
     for (const [FunctionName, Handler] of [
-      ["AllPlay-CognitoPreSignUp-Test", "index.preSignUp"],
-      ["AllPlay-CognitoPostConfirmation-Test", "index.postConfirmation"],
-      ["AllPlay-CognitoPostAuthentication-Test", "index.postAuthentication"],
+      ["ChatterPlay-CognitoPreSignUp-Test", "index.preSignUp"],
+      ["ChatterPlay-CognitoPostConfirmation-Test", "index.postConfirmation"],
+      ["ChatterPlay-CognitoPostAuthentication-Test", "index.postAuthentication"],
     ]) {
       stateful.hasResourceProperties("AWS::Lambda::Function", {
         FunctionName,
@@ -121,7 +121,7 @@ describe("User Pool", () => {
   it("adds public web and iOS clients, with localhost allowed only in Test", () => {
     const { app } = synth("Test");
     app.hasResourceProperties("AWS::Cognito::UserPoolClient", {
-      ClientName: "AllPlay-Web-Test",
+      ClientName: "ChatterPlay-Web-Test",
       GenerateSecret: false,
       ExplicitAuthFlows: Match.arrayWith(["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]),
       AllowedOAuthFlows: ["code"],
@@ -134,12 +134,12 @@ describe("User Pool", () => {
       SupportedIdentityProviders: ["COGNITO"],
     });
     app.hasResourceProperties("AWS::Cognito::UserPoolClient", {
-      ClientName: "AllPlay-iOS-Test",
-      CallbackURLs: ["allplay://auth/"],
+      ClientName: "ChatterPlay-iOS-Test",
+      CallbackURLs: ["chatterplay://auth/"],
     });
     const prodWeb = Object.values(
       synth("Prod").app.findResources("AWS::Cognito::UserPoolClient", {
-        Properties: { ClientName: "AllPlay-Web-Prod" },
+        Properties: { ClientName: "ChatterPlay-Web-Prod" },
       }),
     );
     expect(JSON.stringify(prodWeb)).not.toContain("localhost");
@@ -156,7 +156,7 @@ describe("User Pool", () => {
   it("requires the domain suffix in context", () => {
     expect(
       () =>
-        new AllPlayStage(testApp({ "allplay:authDomainSuffix": undefined }), "Test", {
+        new ChatterPlayStage(testApp({ "chatterplay:authDomainSuffix": undefined }), "Test", {
           stageName: "Test",
           webAssetPath: WEB_FIXTURE,
           env: { region: "us-east-1" },

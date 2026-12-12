@@ -145,7 +145,7 @@ describeTables("ConversationMessages table", () => {
   conversationMessageDaoContract(dao, id);
 });
 
-/* A day long before All Play existed, so the contract never touches a real day's counters. */
+/* A day long before Chatter Play Games existed, so the contract never touches a real day's counters. */
 describeTables("MetricRollups table", () => {
   const tableName = (): string => table("METRIC_ROLLUPS_TABLE");
   const PERIOD = "2000-01-01";

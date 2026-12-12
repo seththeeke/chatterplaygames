@@ -5,7 +5,7 @@
     "include": ["bin/**", "lib/**"]
   },
   "context": {
-    "allplay:region": "us-east-1",
+    "chatterplay:region": "us-east-1",
     "@aws-cdk/aws-signer:signingProfileNamePassedToCfn": true,
     "@aws-cdk/core:newStyleStackSynthesis": true,
     "@aws-cdk/core:stackRelativeExports": true,
@@ -111,6 +111,6 @@
     "@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction": true,
     "@aws-cdk/core:defaultCrossStackReferences": "weak",
     "@aws-cdk/core:target-partitions": ["aws"],
-    "allplay:authDomainSuffix": "jbus19"
+    "chatterplay:authDomainSuffix": "jbus19"
   }
 }

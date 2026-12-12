@@ -1,20 +1,20 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 describe("metrics rollup", () => {
   const app = Template.fromStack(
-    new AllPlayStage(testApp(), "Test", {
+    new ChatterPlayStage(testApp(), "Test", {
       stageName: "Test",
       webAssetPath: WEB_FIXTURE,
       env: { region: "us-east-1" },
     }).app,
   );
 
-  it("runs AllPlay-MetricsRollup daily at 00:15 UTC with retries and a dead-letter queue", () => {
+  it("runs ChatterPlay-MetricsRollup daily at 00:15 UTC with retries and a dead-letter queue", () => {
     app.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-MetricsRollup-Test",
+      FunctionName: "ChatterPlay-MetricsRollup-Test",
       MemorySize: 512,
       Timeout: 300,
       Environment: {
@@ -25,7 +25,7 @@ describe("metrics rollup", () => {
       },
     });
     app.hasResourceProperties("AWS::Scheduler::Schedule", {
-      Name: "AllPlay-MetricsRollup-Test",
+      Name: "ChatterPlay-MetricsRollup-Test",
       ScheduleExpression: "cron(15 0 * * ? *)",
       ScheduleExpressionTimezone: "Etc/UTC",
       Target: Match.objectLike({
@@ -34,7 +34,7 @@ describe("metrics rollup", () => {
       }),
     });
     app.hasResourceProperties("AWS::SQS::Queue", {
-      QueueName: "AllPlay-MetricsRollupDeadLetters-Test",
+      QueueName: "ChatterPlay-MetricsRollupDeadLetters-Test",
     });
   });
 
@@ -55,8 +55,8 @@ describe("metrics rollup", () => {
 
   it("alarms on a failed run and on a dead letter", () => {
     for (const name of [
-      "AllPlay-MetricsRollupErrors-Test",
-      "AllPlay-MetricsRollupDeadLetters-Test",
+      "ChatterPlay-MetricsRollupErrors-Test",
+      "ChatterPlay-MetricsRollupDeadLetters-Test",
     ])
       app.hasResourceProperties("AWS::CloudWatch::Alarm", { AlarmName: name, Threshold: 1 });
   });

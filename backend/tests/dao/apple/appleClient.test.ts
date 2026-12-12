@@ -11,7 +11,7 @@ import { createFederationSecretReader } from "../../../src/dao/secrets/federatio
 
 const ec = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const CREDENTIALS = {
-  servicesId: "com.allplay.web",
+  servicesId: "com.chatterplaygames.web",
   teamId: "TEAM123",
   keyId: "KEY123",
   privateKeyPem: ec.privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
@@ -47,7 +47,7 @@ describe("Apple client secret", () => {
       iat: 1_000,
       exp: 1_300,
       aud: APPLE_ISSUER,
-      sub: "com.allplay.web",
+      sub: "com.chatterplaygames.web",
     });
     expect(
       verify(
@@ -99,7 +99,7 @@ describe("Apple client", () => {
     const event = { type: "consent-revoked", sub: "apple-sub", event_time: 1 };
     const claims = {
       iss: APPLE_ISSUER,
-      aud: "com.allplay.web",
+      aud: "com.chatterplaygames.web",
       exp: 2_000,
       events: JSON.stringify(event),
     };

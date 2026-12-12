@@ -3,16 +3,16 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key>
-  <string>dev.allplay.macos-speech</string>
+  <string>dev.chatterplay.macos-speech</string>
   <key>CFBundleExecutable</key>
-  <string>allplay-macos-speech</string>
+  <string>chatterplay-macos-speech</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>LSUIElement</key>
   <true/>
   <key>CFBundleName</key>
-  <string>allplay-macos-speech</string>
+  <string>chatterplay-macos-speech</string>
   <key>NSSpeechRecognitionUsageDescription</key>
-  <string>All Play transcribes your spoken game commands on this Mac.</string>
+  <string>Chatter Play Games transcribes your spoken game commands on this Mac.</string>
 </dict>
 </plist>

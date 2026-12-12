@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { readTotals, renderPage } from "./rollup-coverage.mjs";
 
 test("reads totals from a package's coverage summary", () => {
-  const root = mkdtempSync(join(tmpdir(), "allplay-coverage-"));
+  const root = mkdtempSync(join(tmpdir(), "chatterplay-coverage-"));
   mkdirSync(join(root, "backend", "coverage"), { recursive: true });
   const total = { lines: { pct: 97 }, branches: { pct: 95 }, functions: { pct: 100 }, statements: { pct: 96 } };
   writeFileSync(join(root, "backend", "coverage", "coverage-summary.json"), JSON.stringify({ total }));

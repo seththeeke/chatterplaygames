@@ -2,7 +2,7 @@
 
 Status: Day 0 design, 2026-11-20. Legs are refined as the work is mapped.
 
-All Play runs end to end on a developer's machine in memory, with no AWS account, no Docker and no deployed stack. The local stack is the first place every feature runs, and it exists before any DynamoDB table is built.
+Chatter Play Games runs end to end on a developer's machine in memory, with no AWS account, no Docker and no deployed stack. The local stack is the first place every feature runs, and it exists before any DynamoDB table is built.
 
 Related specs: `cdk-stacks.md` (deployed stacks), `game-engine.md` Section 11 (session persistence), `authn-authz.md` (identity), `action-decision.md` Sections 3.4, 13 and 16 (voice providers), `prototype-mocks.md` (mocks still in the web app).
 
@@ -42,12 +42,12 @@ Each capability is chosen by an environment variable. A preset sets all of them,
 
 | Variable | Values |
 |---|---|
-| `ALLPLAY_PRESET` | `local` (default), `local-aws`, `continuous-integration` |
-| `ALLPLAY_STORAGE` | `memory` (the deployed stages use DynamoDB since DM-3) |
-| `ALLPLAY_LLM` | `claude-code`, `claude-api`, `bedrock`, `fake` |
-| `ALLPLAY_SPEECH_IN` | `auto`, `macos`, `whisper`, `transcribe`, `typed` |
-| `ALLPLAY_SPEECH_OUT` | `kokoro`, `polly`, `recording` |
-| `ALLPLAY_AUTH` | `mock`, `cognito-test` (`authn-authz.md` Section 11) |
+| `CHATTERPLAY_PRESET` | `local` (default), `local-aws`, `continuous-integration` |
+| `CHATTERPLAY_STORAGE` | `memory` (the deployed stages use DynamoDB since DM-3) |
+| `CHATTERPLAY_LLM` | `claude-code`, `claude-api`, `bedrock`, `fake` |
+| `CHATTERPLAY_SPEECH_IN` | `auto`, `macos`, `whisper`, `transcribe`, `typed` |
+| `CHATTERPLAY_SPEECH_OUT` | `kokoro`, `polly`, `recording` |
+| `CHATTERPLAY_AUTH` | `mock`, `cognito-test` (`authn-authz.md` Section 11) |
 
 | Preset | Storage | Language model | Speech in | Speech out | Auth |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Each capability is chosen by an environment variable. A preset sets all of them,
 | `local-aws-auth` | memory | `bedrock` | `transcribe` | `polly` | `cognito-test` |
 | `continuous-integration` | memory | `fake` | `typed` | `recording` | `mock` |
 
-`ALLPLAY_CLAUDE_MODEL` overrides the model of Claude Code and the Claude API, and `ALLPLAY_CLAUDE_BIN` the Claude Code executable (`action-decision.md` Section 8).
+`CHATTERPLAY_CLAUDE_MODEL` overrides the model of Claude Code and the Claude API, and `CHATTERPLAY_CLAUDE_BIN` the Claude Code executable (`action-decision.md` Section 8).
 
 `local-aws-auth` is `local-aws` with the Test stage's Cognito for sign-in: `npm run dev:aws-auth` at the root writes the git-ignored `web-app/public/config.local.json` override (which `loadConfig` merges over `config.json`) and passes the Test pool to the local server (`authn-authz.md` Section 11). Any other preset removes that override.
 
@@ -64,7 +64,7 @@ Each capability is chosen by an environment variable. A preset sets all of them,
 
 ## 3. Identity
 
-1. The caller's identity comes from a development header, `x-allplay-dev-caller` (`guest:<id>`, `player:<id>` or `admin:<id>`, `authn-authz.md` Section 11), defaulting to a fixed local guest. The local server writes it into the request context's IAM identity fields, the same fields `resolveCaller` reads in deployed stages, so `resolveCaller` has no local branch.
+1. The caller's identity comes from a development header, `x-chatterplay-dev-caller` (`guest:<id>`, `player:<id>` or `admin:<id>`, `authn-authz.md` Section 11), defaulting to a fixed local guest. The local server writes it into the request context's IAM identity fields, the same fields `resolveCaller` reads in deployed stages, so `resolveCaller` has no local branch.
 2. Tier checks (`requireTier`) run unchanged; the header can name a guest, a player or an admin.
 3. Only the local server reads the header. A test asserts that deployed handlers ignore it.
 
@@ -76,9 +76,9 @@ Each provider has a setup script in `backend/`. Built binaries and models live i
 |---|---|---|
 | macOS speech helper | `npm run setup:speech:macos` compiles `src/local/macos-speech/transcribe.swift` with `swiftc` (Xcode command line tools). The first use asks for speech recognition permission | A small native binary; recognition runs on device |
 | whisper.cpp | `npm run setup:speech:whisper` runs `brew install whisper-cpp` and downloads `ggml-base.en.bin` | About 142 MB model, about 300 MB of memory while transcribing |
-| Kokoro | `npm run setup:speech:kokoro` creates a Python virtual environment in `backend/.local/kokoro` with `kokoro-onnx` 0.6.1 and downloads `kokoro-v1.0.onnx` and `voices-v1.0.bin` (AD-13). The server keeps one Python worker (`src/local/kokoro/worker.py`) with the model loaded, starts it on the first request or at startup, and warms it at startup. Voice from `ALLPLAY_KOKORO_VOICE`, default `af_heart`. Measured: about 0.3 s for a short reply and 1 to 1.5 s for a long one, warm | About 350 MB of model files |
+| Kokoro | `npm run setup:speech:kokoro` creates a Python virtual environment in `backend/.local/kokoro` with `kokoro-onnx` 0.6.1 and downloads `kokoro-v1.0.onnx` and `voices-v1.0.bin` (AD-13). The server keeps one Python worker (`src/local/kokoro/worker.py`) with the model loaded, starts it on the first request or at startup, and warms it at startup. Voice from `CHATTERPLAY_KOKORO_VOICE`, default `af_heart`. Measured: about 0.3 s for a short reply and 1 to 1.5 s for a long one, warm | About 350 MB of model files |
 | Claude Code | Claude Code installed and signed in on the developer's machine; the local server runs `claude -p` (AD-14). Without it the language model is reported unavailable and every turn is `UNRECOGNIZED` | None |
-| Claude API (optional, `ALLPLAY_LLM=claude-api`) | `ANTHROPIC_API_KEY` in the developer's shell, or the key alone in `backend/.local/anthropic-api-key` (AD-14). Without a key the language model is reported unavailable and every turn is `UNRECOGNIZED` | None |
+| Claude API (optional, `CHATTERPLAY_LLM=claude-api`) | `ANTHROPIC_API_KEY` in the developer's shell, or the key alone in `backend/.local/anthropic-api-key` (AD-14). Without a key the language model is reported unavailable and every turn is `UNRECOGNIZED` | None |
 | Bedrock, Transcribe and Polly (`local-aws`, `transcribe-polly-bedrock.md`) | `npm run dev:aws` at the repository root, which runs the servers with the `allplays` profile; credentials stay in the developer's `~/.aws`. Bedrock needs the account's inference quotas raised once (`docs/runbooks/bootstrap.md` step 6) | None |
 
 A provider that is not set up is reported by `GET /local/status`, and the server falls back as Section 2.1 states rather than failing to start.
@@ -88,7 +88,7 @@ A provider that is not set up is reported by `GET /local/status`, and the server
 1. The web app's `MEMORY` data mode remains the unit test harness. Locally, `web-app/public/config.json` sets `dataMode: LIVE` and points `apiUrl` at the local server, with `speechInput: LOCAL_SERVER` and `speechOutput: LOCAL_SERVER`. The local server `SpeechOutput` caches audio by text and rate, stops a reply when a newer one starts, and speaks with the browser's voice when the server cannot. In `LIVE` mode the game catalog, sessions, decisions and the Voice Lab call the API; preferences, the player, stats and admin stay in memory until their legs (`prototype-mocks.md`). Application actions such as zoom and theme run in the client, so they change the in-memory preferences.
 2. The game screen captures speech when `speechInput` is `LOCAL_SERVER`: Space or the Talk button starts recording, shown by a pulsing dot and "Listening" with a moving ellipsis, Space again or Done stops it, and capture stops by itself after 10 seconds. The audio is transcribed by `POST /local/speech/transcribe` and the transcript is sent to `POST /v1/decisions` with its `transcriptSource`. The listening panel's text field stays available, and a typed command is sent as `TYPED`.
 3. The Voice Lab page, `/voice-lab`, is the manual test bench for the voice path. It shows each stage of a voice turn: the local server's status and providers, recording, the transcript with its provider and latency, the command sent to `POST /v1/decisions`, the backend's reply, and the backend's recent decisions from `GET /local/decisions`. It also accepts a typed command.
-4. `npm run dev` at the repository root (`scripts/dev.mjs`) first stops any All Play local process still running: a local server or Vite whose command line is in this checkout, or anything listening on ports 4000, 5173 or 4173 whose working directory is in it. It then starts the local server and Vite (with `--force`, so a stale dependency cache is rebuilt) from scratch, prefixes their output with `[api]` and `[web]`, and stops both on Ctrl-C or when either exits. `npm run dev -- --dry-run` lists what it would stop.
+4. `npm run dev` at the repository root (`scripts/dev.mjs`) first stops any Chatter Play Games local process still running: a local server or Vite whose command line is in this checkout, or anything listening on ports 4000, 5173 or 4173 whose working directory is in it. It then starts the local server and Vite (with `--force`, so a stale dependency cache is rebuilt) from scratch, prefixes their output with `[api]` and `[web]`, and stops both on Ctrl-C or when either exits. `npm run dev -- --dry-run` lists what it would stop.
 
 ## 6. Testing on a Developer Machine
 
@@ -116,12 +116,12 @@ The voice legs (AD-10 to AD-15) are listed in `action-decision.md` Section 15. T
 Status as of 2026-11-20.
 
 - LD-1 is done: `npm run dev:server` in `backend/` starts the local server on port 4000, with presets, `/local/status`, `/local/reset`, `/local/decisions` and `/local/speech/transcribe`.
-- LD-3 is done: the `x-allplay-dev-caller` header is written into the IAM identity field.
+- LD-3 is done: the `x-chatterplay-dev-caller` header is written into the IAM identity field.
 - `npm run setup:speech:macos` and `npm run setup:speech:whisper` work on this machine.
 - `web-app/public/config.json` points at the local server, and the Voice Lab is at `http://localhost:5173/voice-lab`.
 - LD-2 is done: game and session routes through the `game` bundle, `POST /local/seed`, and an in-memory SeatAssignment for the current session.
 - LD-4 is done: `dataMode: LIVE` uses the local server for games, sessions and decisions, and `npm run dev` at the root restarts the whole local stack.
-- LD-7 is done: Space records on the game screen and the local server transcribes; `npm run test:voice` in `web-app/` won the seeded one-suit game through Claude Code (116 commands, 8.6 minutes, run against a `vite preview` build on port 4173 with `ALLPLAY_WEB_ORIGIN=http://localhost:4173` and `VOICE_BASE_URL=http://localhost:4173`).
+- LD-7 is done: Space records on the game screen and the local server transcribes; `npm run test:voice` in `web-app/` won the seeded one-suit game through Claude Code (116 commands, 8.6 minutes, run against a `vite preview` build on port 4173 with `CHATTERPLAY_WEB_ORIGIN=http://localhost:4173` and `VOICE_BASE_URL=http://localhost:4173`).
 - The playthrough found three decider weaknesses, fixed in the prompts and candidates (`action-decision.md` Sections 5 and 6): number words as columns, dealing phrases classified as unrecognized, and units of different depth to an empty column.
 - AD-13 is done: spoken replies use Kokoro through the local server when voice output is on.
 - LD-6 is covered for sign-in by AA-11 (the development callers) and for deployments by the in-memory pipeline behind the admin routes (AA-8).

@@ -2,21 +2,21 @@ import { Stack } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { Code, Function as LambdaFunction, Runtime } from "aws-cdk-lib/aws-lambda";
 import { describe, expect, it } from "vitest";
-import { AllPlayApi } from "../../lib/constructs/AllPlayApi";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayApi } from "../../lib/constructs/ChatterPlayApi";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 describe("player bundle", () => {
-  const stage = new AllPlayStage(testApp(), "Test", {
+  const stage = new ChatterPlayStage(testApp(), "Test", {
     stageName: "Test",
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
   });
   const app = Template.fromStack(stage.app);
 
-  it("serves the player routes from AllPlay-PlayerApi behind AWS_IAM", () => {
+  it("serves the player routes from ChatterPlay-PlayerApi behind AWS_IAM", () => {
     app.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-PlayerApi-Test",
+      FunctionName: "ChatterPlay-PlayerApi-Test",
       MemorySize: 512,
       Timeout: 10,
       Environment: {
@@ -100,7 +100,7 @@ describe("player bundle", () => {
 
   it("refuses a public route in an IAM bundle", () => {
     const stack = new Stack(testApp(), "Refuse");
-    const api = new AllPlayApi(stack, "Api", { stage: "Test", allowedOrigins: ["https://x"] });
+    const api = new ChatterPlayApi(stack, "Api", { stage: "Test", allowedOrigins: ["https://x"] });
     const fn = new LambdaFunction(stack, "Fn", {
       runtime: Runtime.NODEJS_22_X,
       handler: "index.handler",

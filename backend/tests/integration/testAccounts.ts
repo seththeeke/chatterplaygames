@@ -20,7 +20,7 @@ import type { GuestCredentials } from "./guestCredentials";
 
 /*
  * Throwaway accounts for Test's tier tests (authn-authz.md section 10). They
- * are created through the Test-only `AllPlay-IntegrationAccounts-Test` role,
+ * are created through the Test-only `ChatterPlay-IntegrationAccounts-Test` role,
  * sign in with SRP as the web app does, and are deleted in teardown.
  */
 
@@ -60,7 +60,7 @@ async function adminClient(settings: AccountSettings): Promise<CognitoIdentityPr
   const { Credentials } = await sts.send(
     new AssumeRoleCommand({
       RoleArn: `arn:aws:iam::${Account ?? ""}:role/${settings.roleName}`,
-      RoleSessionName: "allplay-integration-accounts",
+      RoleSessionName: "chatterplay-integration-accounts",
       DurationSeconds: 900,
     }),
   );

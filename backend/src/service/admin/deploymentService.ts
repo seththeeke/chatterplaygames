@@ -8,7 +8,7 @@ import {
 /** How many runs `GET /v1/admin/deployments` lists (authn-authz.md section 5). */
 export const RECENT_DEPLOYMENTS = 20;
 /** The pipeline's name (cdk-stacks.md section 3). */
-export const PIPELINE_NAME = "AllPlay";
+export const PIPELINE_NAME = "ChatterPlay";
 
 type Status = Deployment["status"];
 
@@ -81,7 +81,7 @@ export function createDeploymentService(pipeline: DeploymentPipeline): Deploymen
   };
 }
 
-/** The deployed admin Lambda's service over the All Play pipeline. */
+/** The deployed admin Lambda's service over the Chatter Play Games pipeline. */
 export function createDeployedDeploymentService(): DeploymentService {
   return createDeploymentService(createCodePipelineDeployments(PIPELINE_NAME));
 }

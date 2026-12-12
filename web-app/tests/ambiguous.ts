@@ -4,7 +4,7 @@ import type { Services } from "../src/services/types";
 import { must } from "./must";
 import { LOCAL_CONFIG, turnBasedStore } from "./renderApp";
 
-const KEY = "allplay.memory.session.spider-solitaire";
+const KEY = "chatterplay.memory.session.spider-solitaire";
 
 /** Services with a started game where two sevens can each go onto an eight, so "the seven onto the eight" is ambiguous. */
 export async function ambiguousServices(): Promise<Services> {

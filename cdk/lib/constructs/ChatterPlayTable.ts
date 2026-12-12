@@ -1,7 +1,7 @@
 import { RemovalPolicy, Validations } from "aws-cdk-lib";
 import { AttributeType, Billing, ProjectionType, TableV2 } from "aws-cdk-lib/aws-dynamodb";
 import { Construct } from "constructs";
-import { isProd, resourceName, type StageName } from "../config";
+import { isProd, tableName, type StageName } from "../config";
 
 export interface TableKey {
   name: string;
@@ -15,7 +15,7 @@ export interface TableIndex {
   projection: "ALL" | "KEYS_ONLY" | { include: string[] };
 }
 
-export interface AllPlayTableProps {
+export interface ChatterPlayTableProps {
   stage: StageName;
   /** Entity name from data-model.md, for example `Players`; the table is `AllPlay-<entity>-<Stage>`. */
   entity: string;
@@ -40,18 +40,18 @@ function projection(index: TableIndex): {
 }
 
 /**
- * DynamoDB table with All Play defaults (data-model.md section 1): on-demand
+ * DynamoDB table with Chatter Play Games defaults (data-model.md section 1): on-demand
  * billing, stage-suffixed name, retained on deletion, and point-in-time
  * recovery plus deletion protection in Prod.
  */
-export class AllPlayTable extends Construct {
+export class ChatterPlayTable extends Construct {
   readonly table: TableV2;
 
-  constructor(scope: Construct, id: string, props: AllPlayTableProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayTableProps) {
     super(scope, id);
     const prod = isProd(props.stage);
     this.table = new TableV2(this, "Table", {
-      tableName: resourceName(props.entity, props.stage),
+      tableName: tableName(props.entity, props.stage),
       partitionKey: attribute(props.partitionKey),
       ...(props.sortKey === undefined ? {} : { sortKey: attribute(props.sortKey) }),
       billing: Billing.onDemand(),

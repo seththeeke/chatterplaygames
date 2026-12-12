@@ -1,10 +1,10 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 function synth(stageName: "Test" | "Prod" = "Test") {
-  const stage = new AllPlayStage(testApp(), stageName, {
+  const stage = new ChatterPlayStage(testApp(), stageName, {
     stageName,
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
@@ -15,12 +15,12 @@ function synth(stageName: "Test" | "Prod" = "Test") {
 describe("Identity Pool", () => {
   it("allows guests in Prod only, disables the classic flow, trusts both clients, and is retained", () => {
     synth("Prod").app.hasResourceProperties("AWS::Cognito::IdentityPool", {
-      IdentityPoolName: "AllPlay_Identities_Prod",
+      IdentityPoolName: "ChatterPlay_Identities_Prod",
       AllowUnauthenticatedIdentities: true,
     });
     const { app } = synth();
     app.hasResourceProperties("AWS::Cognito::IdentityPool", {
-      IdentityPoolName: "AllPlay_Identities_Test",
+      IdentityPoolName: "ChatterPlay_Identities_Test",
       AllowUnauthenticatedIdentities: false,
       AllowClassicFlow: false,
       CognitoIdentityProviders: [
@@ -34,10 +34,10 @@ describe("Identity Pool", () => {
   it("makes four roles that only this pool's identities of the right kind can assume", () => {
     const { app } = synth();
     for (const [name, amr] of [
-      ["AllPlay-GuestRole-Test", "unauthenticated"],
-      ["AllPlay-PlayerRole-Test", "authenticated"],
-      ["AllPlay-PlayerPlusRole-Test", "authenticated"],
-      ["AllPlay-AdminRole-Test", "authenticated"],
+      ["ChatterPlay-GuestRole-Test", "unauthenticated"],
+      ["ChatterPlay-PlayerRole-Test", "authenticated"],
+      ["ChatterPlay-PlayerPlusRole-Test", "authenticated"],
+      ["ChatterPlay-AdminRole-Test", "authenticated"],
     ]) {
       app.hasResourceProperties("AWS::IAM::Role", {
         RoleName: name,

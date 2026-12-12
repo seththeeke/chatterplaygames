@@ -16,7 +16,7 @@ export const TEST_CONTEXT = {
   /* The CLI adds CDKMetadata, which keeps the still-empty stateful stack a valid template. */
   "aws:cdk:version-reporting": true,
   "aws:cdk:bundling-stacks": [],
-  "allplay:webAssetPath": WEB_FIXTURE,
+  "chatterplay:webAssetPath": WEB_FIXTURE,
 };
 
 export function testApp(context: Record<string, unknown> = {}, outdir?: string): App {

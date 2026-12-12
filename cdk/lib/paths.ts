@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-/** The backend package, whose Lambda entry points the AllPlayFunction construct bundles. */
+/** The backend package, whose Lambda entry points the ChatterPlayFunction construct bundles. */
 export const BACKEND_DIR = fileURLToPath(new URL("../../backend/", import.meta.url));
 
 /** The web app's production build, which the pipeline's synth step builds first. */

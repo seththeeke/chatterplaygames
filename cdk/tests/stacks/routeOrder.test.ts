@@ -4,7 +4,7 @@ import { decisionsRoutes } from "../../../backend/src/controller/web-api/decisio
 import { playersRoutes } from "../../../backend/src/controller/web-api/players/playersRoutes";
 
 /*
- * Routes already deployed, in the order that names them (AllPlayApi.addBundle).
+ * Routes already deployed, in the order that names them (ChatterPlayApi.addBundle).
  * A route list may only grow at its end; moving or removing one of these
  * makes CloudFormation create a route that collides with the existing one.
  */

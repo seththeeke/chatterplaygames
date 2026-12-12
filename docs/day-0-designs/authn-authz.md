@@ -2,7 +2,7 @@
 
 Status: Day 0 design, 2026-11-17; account linking, duplicate merge, App Store hooks and local authentication added 2026-11-21.
 
-All Play is free and playable without an account in `OPEN` stages (Prod). The Test stage is `INVITE_ONLY`: it has no guests and no self sign-up, and players are invited by an admin (`productionalization.md` Section 3). In `OPEN` stages every visitor gets a guest identity automatically; signing up or signing in is optional and carries the guest's games, preferences and statistics into the account. This document defines identities, roles, the Cognito configuration, API authorization, the guest merge, and the client flows.
+Chatter Play Games is free and playable without an account in `OPEN` stages (Prod). The Test stage is `INVITE_ONLY`: it has no guests and no self sign-up, and players are invited by an admin (`productionalization.md` Section 3). In `OPEN` stages every visitor gets a guest identity automatically; signing up or signing in is optional and carries the guest's games, preferences and statistics into the account. This document defines identities, roles, the Cognito configuration, API authorization, the guest merge, and the client flows.
 
 Related specs: `data-model.md` (Player, MergeToken), `cdk-stacks.md` (provisioning), `action-decision.md` (Transcribe and Polly access).
 
@@ -37,7 +37,7 @@ Permission matrix:
 
 ## 3. Cognito User Pool
 
-One pool per stage: `AllPlay-Users-<Stage>`.
+One pool per stage: `ChatterPlay-Users-<Stage>`.
 
 | Setting | Value |
 |---|---|
@@ -53,14 +53,14 @@ One pool per stage: `AllPlay-Users-<Stage>`.
 | Email sender | Cognito default email until a domain exists; Amazon SES from a verified domain afterward (added in the domain leg, `cdk-stacks.md` Section 8) |
 | Deletion protection | Prod only |
 
-Groups: `ADMIN` (precedence 1, role `AllPlay-AdminRole-<Stage>`), `PLAYER_PLUS` (precedence 5, role `AllPlay-PlayerPlusRole-<Stage>`), `PLAYER` (precedence 10, role `AllPlay-PlayerRole-<Stage>`).
+Groups: `ADMIN` (precedence 1, role `ChatterPlay-AdminRole-<Stage>`), `PLAYER_PLUS` (precedence 5, role `ChatterPlay-PlayerPlusRole-<Stage>`), `PLAYER` (precedence 10, role `ChatterPlay-PlayerRole-<Stage>`).
 
 App clients (no client secret, SRP and refresh token auth flows, OAuth authorization code grant with PKCE, scopes `openid email profile`; created in the app stack, `cdk-stacks.md` Section 2):
 
 | Client | Callback and sign-out URLs |
 |---|---|
-| `AllPlay-Web-<Stage>` | The stage's CloudFront URL (and custom domain when configured), plus `http://localhost:5173/` in Test only |
-| `AllPlay-iOS-<Stage>` | `allplay://auth/` |
+| `ChatterPlay-Web-<Stage>` | The stage's CloudFront URL (and custom domain when configured), plus `http://localhost:5173/` in Test only |
+| `ChatterPlay-iOS-<Stage>` | `chatterplay://auth/` |
 
 ### 3.1 Federated Sign-In
 
@@ -77,25 +77,25 @@ Both providers are offered on web and iOS. Offering Sign in with Apple alongside
 
 | Trigger | Behavior |
 |---|---|
-| Pre sign-up | Federated sign-up: auto-confirm, and mark the email verified when the provider verified it. If another user with the same verified email exists and lacks this provider, link the new identity to it (`AdminLinkProviderForUser`, preferring a verified, then the oldest, user) and refuse this sign-up with the token `ALLPLAY_ACCOUNT_LINKED`: Cognito would otherwise still create a separate user for this first sign-in, which is how duplicates arise. The web and iOS clients repeat the sign-in at once on that token, and it reaches the linked user. A link that fails is logged with the `DUPLICATE_ACCOUNT` metric and the sign-up continues; the account merge (Section 6.2) repairs it. Native sign-up: if any user with that email exists, reject with `ALLPLAY_USE_SOCIAL_SIGN_IN`, which clients turn into "This email signs in with Google or Apple" |
+| Pre sign-up | Federated sign-up: auto-confirm, and mark the email verified when the provider verified it. If another user with the same verified email exists and lacks this provider, link the new identity to it (`AdminLinkProviderForUser`, preferring a verified, then the oldest, user) and refuse this sign-up with the token `CHATTERPLAY_ACCOUNT_LINKED`: Cognito would otherwise still create a separate user for this first sign-in, which is how duplicates arise. The web and iOS clients repeat the sign-in at once on that token, and it reaches the linked user. A link that fails is logged with the `DUPLICATE_ACCOUNT` metric and the sign-up continues; the account merge (Section 6.2) repairs it. Native sign-up: if any user with that email exists, reject with `CHATTERPLAY_USE_SOCIAL_SIGN_IN`, which clients turn into "This email signs in with Google or Apple" |
 | Post confirmation | Add the user to `PLAYER`; create the `ACCOUNT` `Player` item (`ACCT#<sub>`) with `email`, `emailKey` and `signInProviders`. Failures are logged, not thrown, so confirmation is never blocked; post authentication creates a missing account |
 | Post authentication | Update `Player.lastActiveAt` and `signInProviders`. If another `ACTIVE` account `Player` has the same normalized email (`ByEmail`, `data-model.md` Section 4), record a `DUPLICATE_ACCOUNT` metric and log both `playerId`s for the duplicate merge (Section 6.2); sign-in is never blocked |
 | Custom message | Render the HTML email templates for sign-up code, resend code, forgot password code, attribute verification and the admin invitation from `backend/src/controller/cognito/templates/` (large type, plain layout, the code in 32 px text) |
 
 ## 4. Identity Pool and API Authorization
 
-One identity pool per stage: `AllPlay_Identities_<Stage>`, unauthenticated identities allowed in `OPEN` stages only, classic (basic) flow disabled, with the web and iOS app clients as providers.
+One identity pool per stage: `ChatterPlay_Identities_<Stage>`, unauthenticated identities allowed in `OPEN` stages only, classic (basic) flow disabled, with the web and iOS app clients as providers.
 
 Roles:
 
 | Role | Assumed by | Grants |
 |---|---|---|
-| `AllPlay-GuestRole-<Stage>` | Unauthenticated identities | `execute-api:Invoke` on guest routes; `transcribe:StartStreamTranscriptionWebSocket`; `polly:SynthesizeSpeech` |
-| `AllPlay-PlayerRole-<Stage>` | Authenticated identities (default and `PLAYER` group) | Guest grants except the merge token route, plus account routes |
-| `AllPlay-PlayerPlusRole-<Stage>` | `PLAYER_PLUS` group | Same as `PLAYER` plus reserved routes |
-| `AllPlay-AdminRole-<Stage>` | `ADMIN` group | Same as `PLAYER` plus `/v1/admin/*` |
+| `ChatterPlay-GuestRole-<Stage>` | Unauthenticated identities | `execute-api:Invoke` on guest routes; `transcribe:StartStreamTranscriptionWebSocket`; `polly:SynthesizeSpeech` |
+| `ChatterPlay-PlayerRole-<Stage>` | Authenticated identities (default and `PLAYER` group) | Guest grants except the merge token route, plus account routes |
+| `ChatterPlay-PlayerPlusRole-<Stage>` | `PLAYER_PLUS` group | Same as `PLAYER` plus reserved routes |
+| `ChatterPlay-AdminRole-<Stage>` | `ADMIN` group | Same as `PLAYER` plus `/v1/admin/*` |
 
-Role mapping: rules-based on the ID token's `cognito:groups` claim, for each app client: a token whose groups contain `ADMIN` gets `AllPlay-AdminRole-<Stage>`, one containing `PLAYER_PLUS` gets `AllPlay-PlayerPlusRole-<Stage>`, and any other signed-in player gets the authenticated role, `AllPlay-PlayerRole-<Stage>`; ambiguous tokens resolve to the authenticated role. (Token-based mapping would need each group to name its role, but the groups are in the stateful stack and the roles in the app stack, so that reference would be a cycle.) Every role's trust policy is limited to this stage's identity pool and the matching `amr` value. Route grants are generated from the route lists: each role may invoke every `AWS_IAM` route at or below its tier, with path parameters as one-segment wildcards.
+Role mapping: rules-based on the ID token's `cognito:groups` claim, for each app client: a token whose groups contain `ADMIN` gets `ChatterPlay-AdminRole-<Stage>`, one containing `PLAYER_PLUS` gets `ChatterPlay-PlayerPlusRole-<Stage>`, and any other signed-in player gets the authenticated role, `ChatterPlay-PlayerRole-<Stage>`; ambiguous tokens resolve to the authenticated role. (Token-based mapping would need each group to name its role, but the groups are in the stateful stack and the roles in the app stack, so that reference would be a cycle.) Every role's trust policy is limited to this stage's identity pool and the matching `amr` value. Route grants are generated from the route lists: each role may invoke every `AWS_IAM` route at or below its tier, with path parameters as one-segment wildcards.
 
 Every route on the HTTP API uses `AWS_IAM` authorization. Each controller resolves the caller from `requestContext.authorizer.iam`:
 
@@ -133,7 +133,7 @@ On a guest's first request (and at most once per hour after that), the controlle
 | `POST /v1/telemetry/latency` (`productionalization.md` Section 7.2) | Guest |
 | `POST /v1/apple/notifications` | None (public); the body `{ "payload" }` is an Apple-signed JWT verified against Apple's keys (Section 12). Served by the player Lambda |
 
-`POST /v1/admin/deployments` calls `codepipeline:StartPipelineExecution` on the All Play pipeline and returns the execution id. `GET /v1/admin/deployments` lists the 20 most recent executions with their stage results. Only the admin API Lambda's role holds these CodePipeline permissions.
+`POST /v1/admin/deployments` calls `codepipeline:StartPipelineExecution` on the Chatter Play Games pipeline and returns the execution id. `GET /v1/admin/deployments` lists the 20 most recent executions with their stage results. Only the admin API Lambda's role holds these CodePipeline permissions.
 
 ## 6. Guest Merge
 
@@ -164,7 +164,7 @@ The account merge folds one account (the duplicate) into another (the primary). 
 1. Data moves exactly as in the guest merge (`data-model.md` Section 9): seats, then preferences the primary lacks, then stats summed, idempotently.
 2. The duplicate `Player` becomes `MERGED` with `mergedInto`, and the primary gains it in `mergedAccountIds` and gains its `signInProviders`.
 3. The duplicate's Cognito user is deleted (`AdminDeleteUser`). Each of its Google or Apple identities is then linked to the primary's Cognito user (`AdminLinkProviderForUser`), so the next sign-in with that provider reaches the primary. An email and password identity cannot be linked; the player uses the primary's methods afterwards.
-4. Admins run it with `POST /v1/admin/players/merge` `{ "primaryPlayerId", "duplicatePlayerId" }` or `scripts/merge-accounts.sh <Test|Prod> <primary> <duplicate>` (a mutating call under the CLAUDE.md deploy safety gate). The script invokes `AllPlay-AdminApi-<Stage>` directly with `{ "operatorTask": "MERGE_ACCOUNTS", "primaryPlayerId", "duplicatePlayerId" }`, an event shape API Gateway never sends, so only principals allowed `lambda:InvokeFunction` reach it. `GET /v1/admin/players/duplicates` lists `ACTIVE` accounts that share a normalized email.
+4. Admins run it with `POST /v1/admin/players/merge` `{ "primaryPlayerId", "duplicatePlayerId" }` or `scripts/merge-accounts.sh <Test|Prod> <primary> <duplicate>` (a mutating call under the CLAUDE.md deploy safety gate). The script invokes `ChatterPlay-AdminApi-<Stage>` directly with `{ "operatorTask": "MERGE_ACCOUNTS", "primaryPlayerId", "duplicatePlayerId" }`, an event shape API Gateway never sends, so only principals allowed `lambda:InvokeFunction` reach it. `GET /v1/admin/players/duplicates` lists `ACTIVE` accounts that share a normalized email.
 
 ## 7. Clients
 
@@ -205,12 +205,12 @@ Admins are added by hand with `scripts/grant-admin.sh <Test|Prod> <email>`, whic
 
 ## 11. Local Authentication
 
-Locally, authentication is chosen by `ALLPLAY_AUTH` (`local-development.md` Section 2.1).
+Locally, authentication is chosen by `CHATTERPLAY_AUTH` (`local-development.md` Section 2.1).
 
 | Setting | Caller identity |
 |---|---|
-| `mock` (presets `local`, `local-aws`, `continuous-integration`) | The development header `x-allplay-dev-caller`: `guest:<id>`, `player:<id>` or `admin:<id>`, default `guest:local-guest`. The local server writes the matching IAM fields: the identity id, `amr` (`unauthenticated`, or `authenticated` with `...:CognitoSignIn:<id>`), and a `userArn` naming `AllPlay-GuestRole-Local`, `AllPlay-PlayerRole-Local` or `AllPlay-AdminRole-Local`, so `resolveCaller` and `requireTier` run unchanged |
-| `cognito-test` (preset `local-aws-auth`) | Real Cognito from the Test stage. The web app signs in with Amplify against the Test User Pool and Identity Pool (the Test web client already allows `http://localhost:5173/`) and sends the ID token as `Authorization: Bearer <token>`, or for a guest its Identity Pool identity id as `x-allplay-identity-id`. The local server verifies the ID token against the Test pool's keys and writes the same IAM fields from its `sub` and `cognito:groups`; a guest identity id is accepted as given, which is safe only because the local server listens on 127.0.0.1 |
+| `mock` (presets `local`, `local-aws`, `continuous-integration`) | The development header `x-chatterplay-dev-caller`: `guest:<id>`, `player:<id>` or `admin:<id>`, default `guest:local-guest`. The local server writes the matching IAM fields: the identity id, `amr` (`unauthenticated`, or `authenticated` with `...:CognitoSignIn:<id>`), and a `userArn` naming `ChatterPlay-GuestRole-Local`, `ChatterPlay-PlayerRole-Local` or `ChatterPlay-AdminRole-Local`, so `resolveCaller` and `requireTier` run unchanged |
+| `cognito-test` (preset `local-aws-auth`) | Real Cognito from the Test stage. The web app signs in with Amplify against the Test User Pool and Identity Pool (the Test web client already allows `http://localhost:5173/`) and sends the ID token as `Authorization: Bearer <token>`, or for a guest its Identity Pool identity id as `x-chatterplay-identity-id`. The local server verifies the ID token against the Test pool's keys and writes the same IAM fields from its `sub` and `cognito:groups`; a guest identity id is accepted as given, which is safe only because the local server listens on 127.0.0.1 |
 
 In the web app, `MEMORY` mode keeps its in-memory player service. In `LIVE` mode against the local server, the `mock` setting uses a local sign-in service: any email signs in, an email starting with `admin` signs in as an admin, Google and Apple buttons sign in as a mock federated player, and the service sends the matching development header. The `cognito-test` setting uses the Amplify service, as deployed stages do.
 
@@ -259,21 +259,21 @@ Status as of 2026-11-21.
 
 | Leg | Status | Notes |
 |---|---|---|
-| AA-11 | Done | `resolveCaller` resolves guests and accounts with the tier of their role; the router enforces each route's `minimumTier` (403 `FORBIDDEN`); the local server writes guest, player and admin identities from `x-allplay-dev-caller`; the web app sends the mock-signed-in player as that header in local `LIVE` mode |
+| AA-11 | Done | `resolveCaller` resolves guests and accounts with the tier of their role; the router enforces each route's `minimumTier` (403 `FORBIDDEN`); the local server writes guest, player and admin identities from `x-chatterplay-dev-caller`; the web app sends the mock-signed-in player as that header in local `LIVE` mode |
 | DM-1 | Done | See `data-model.md` |
-| AA-1 | Done | `AllPlay-Users-<Stage>` with the groups, the managed login domain `allplay-<stage>-jbus19`, the custom message trigger and its large-type templates; the web and iOS clients; the pool, web client and domain in `config.json` |
+| AA-1 | Done | `ChatterPlay-Users-<Stage>` with the groups, the managed login domain `allplay-<stage>-jbus19`, the custom message trigger and its large-type templates; the web and iOS clients; the pool, web client and domain in `config.json` |
 | AA-2 | Done | The three triggers behind an identity service and the account service, so trigger controllers call no DAO; the User Pool adapter in `dao/userPool/`; per-trigger permissions with no wildcards |
-| AA-4 | Done | `AllPlay_Identities_<Stage>` (retained), the four roles with route grants generated from the route lists plus Transcribe and Polly, group-based role mapping, the pool id in `config.json`; an integration test gets guest credentials in both stages and checks they act as the guest role |
-| AA-5, CDK-7 | Done | The player bundle, `AllPlay-PlayerApi-<Stage>`: `GET /v1/players/me`, `GET /v1/players/me/preferences` and `PATCH /v1/players/me/preferences/{scope}` behind AWS_IAM, the guest upsert on every request (a failure is logged and the request continues), and IAM bundle routes from route lists. The stats route waits for `PlayerStats` (DM-3). Integration tests call the routes with SigV4-signed guest credentials |
-| AA-9 | Done | Deployed stages configure Amplify from `config.json`: email sign-up, confirmation with auto sign-in, sign-in, password reset, global sign-out, preferences through the signed API, and `/v1/players/me` for the tier that gates admin pages. Google and Apple buttons appear only for providers in `config.json` `socialProviders`, which CDK adds with AA-3. A redirect that returns with `ALLPLAY_ACCOUNT_LINKED` is retried once at startup |
+| AA-4 | Done | `ChatterPlay_Identities_<Stage>` (retained), the four roles with route grants generated from the route lists plus Transcribe and Polly, group-based role mapping, the pool id in `config.json`; an integration test gets guest credentials in both stages and checks they act as the guest role |
+| AA-5, CDK-7 | Done | The player bundle, `ChatterPlay-PlayerApi-<Stage>`: `GET /v1/players/me`, `GET /v1/players/me/preferences` and `PATCH /v1/players/me/preferences/{scope}` behind AWS_IAM, the guest upsert on every request (a failure is logged and the request continues), and IAM bundle routes from route lists. The stats route waits for `PlayerStats` (DM-3). Integration tests call the routes with SigV4-signed guest credentials |
+| AA-9 | Done | Deployed stages configure Amplify from `config.json`: email sign-up, confirmation with auto sign-in, sign-in, password reset, global sign-out, preferences through the signed API, and `/v1/players/me` for the tier that gates admin pages. Google and Apple buttons appear only for providers in `config.json` `socialProviders`, which CDK adds with AA-3. A redirect that returns with `CHATTERPLAY_ACCOUNT_LINKED` is retried once at startup |
 | AA-7 | Done | `DELETE /v1/players/me` (PLAYER): deletes the preferences, leaves a tombstone `Player`, and deletes the Cognito user found by `sub`. Seats, stats and sessions join when their tables exist (DM-3); the Apple token revocation comes with AA-13 |
 | AA-13 | Done (backend and web); Apple steps wait on AA-3 | `POST /v1/players/me/sign-out` (global sign-out), Apple token revocation when `DELETE /v1/players/me` carries `appleAuthorizationCode` (exchange with an ES256 client secret, then `auth/revoke`; skipped while the federation secret is PENDING, and never blocks deletion), the public `POST /v1/apple/notifications` (RS256 verified against Apple's keys; deletes the account or records the relay setting), and the `/privacy` page linked from Help. The clients' fresh Apple code at deletion, and registering the notification URL with Apple, come with AA-3 |
 | AA-11b | Done | `npm run dev:aws-auth` reads the Test web URL from the `AllPlayApp-Test` outputs, writes the git-ignored `web-app/public/config.local.json` with Test's Cognito settings and `localAuth: COGNITO_TEST`, and gives the local server the Test pool. The local server verifies Test ID tokens (RS256 against the pool's keys, issuer, client, expiry), maps `ADMIN` in `cognito:groups` to the admin tier, and accepts a guest's Test identity id |
-| AA-8 | Partial: deployments and `grant-admin.sh` done; metrics wait on `MetricRollups` (DM-5) and failure browsing on the turn log (AD-5) | `AllPlay-AdminApi-<Stage>` serves `GET` and `POST /v1/admin/deployments` (ADMIN tier; only the admin role may invoke them, and only this Lambda holds `codepipeline:ListPipelineExecutions`, `ListActionExecutions` and `StartPipelineExecution` on the `AllPlay` pipeline). Each run's trigger is read from who started it: the daily schedule's role is `SCHEDULE`, the admin Lambda's role is `ADMIN`, anyone else is `MANUAL`. Stage results fold each stage's actions. The local server serves the bundle over an in-memory pipeline. The `/admin` page lists live deployments wherever Cognito is configured and says metrics are not collected until their routes land. `scripts/grant-admin.sh <Test|Prod> <email>` adds every pool user with that email to `ADMIN` |
+| AA-8 | Partial: deployments and `grant-admin.sh` done; metrics wait on `MetricRollups` (DM-5) and failure browsing on the turn log (AD-5) | `ChatterPlay-AdminApi-<Stage>` serves `GET` and `POST /v1/admin/deployments` (ADMIN tier; only the admin role may invoke them, and only this Lambda holds `codepipeline:ListPipelineExecutions`, `ListActionExecutions` and `StartPipelineExecution` on the `ChatterPlay` pipeline). Each run's trigger is read from who started it: the daily schedule's role is `SCHEDULE`, the admin Lambda's role is `ADMIN`, anyone else is `MANUAL`. Stage results fold each stage's actions. The local server serves the bundle over an in-memory pipeline. The `/admin` page lists live deployments wherever Cognito is configured and says metrics are not collected until their routes land. `scripts/grant-admin.sh <Test|Prod> <email>` adds every pool user with that email to `ADMIN` |
 | DM-2 | Done | See `data-model.md` |
 | AA-6 | Done | `POST /v1/players/me/merge-tokens` (GUEST) and `POST /v1/players/me/merge` (PLAYER, `{ token, keep? }`, answering `{ primaryPlayerId, mergedPlayerId }`) in the player bundle, on the local server too. The web app's Amplify player service is wrapped by `withGuestMerge`: a guest about to sign in, sign up or leave for Google or Apple gets a token kept in `sessionStorage`; once the caller is an account, the token is redeemed, and every caller-owned query reloads. A token that fails on the network is retried on the next load while valid; a refused one is dropped. Preferences move today; seats and stats with DM-3 |
 | AA-12 | Done | The merge service's Cognito step (`IdentityService.mergeUsers`): the duplicate's user is deleted, then each Google or Apple identity it held is linked to the primary's user; both the player Lambda (account linking) and the admin Lambda hold `AdminLinkProviderForUser`. `GET /v1/admin/players/duplicates` scans `ByEmail` (the admin Lambda's only Scan grant) and groups `ACTIVE` accounts by email; `POST /v1/admin/players/merge` and `scripts/merge-accounts.sh` fold the duplicate into the primary. The admin page lists duplicates and merges a newer account into the oldest after a confirmation. The Account page links a second sign-in method: the link token is kept with `keep: SOURCE`, redeemed by the next sign-in, after which the device signs out and the player signs in again. A merge retried after the duplicate's user was deleted cannot relink its identities, because their ids are read from that user |
-| AA-10 | Done | `tests/integration/tiers.integration.test.ts` in Test's verification: a player and an admin created for the run through `AllPlay-IntegrationAccounts-Test`, signed in with SRP (Amplify JS 6, in-memory tokens), exchanged for Identity Pool credentials and calling signed routes; the player is refused admin routes, the admin reaches them, and a guest's preferences merge into the player. Accounts and their items are deleted after the file. Guests and Prod keep the read-only checks of `admin.integration.test.ts` and `players.integration.test.ts` |
+| AA-10 | Done | `tests/integration/tiers.integration.test.ts` in Test's verification: a player and an admin created for the run through `ChatterPlay-IntegrationAccounts-Test`, signed in with SRP (Amplify JS 6, in-memory tokens), exchanged for Identity Pool credentials and calling signed routes; the player is refused admin routes, the admin reaches them, and a guest's preferences merge into the player. Accounts and their items are deleted after the file. Guests and Prod keep the read-only checks of `admin.integration.test.ts` and `players.integration.test.ts` |
 | Phase 4 | Done except AA-3 and part of AA-8 | AA-3 waits on the Google and Apple keys; the metrics and decisions routes of AA-8 wait on their tables (DM-4, DM-5) |
 | DM-3 follow-ups | Done | `GET /v1/players/me/stats` (GUEST) in the player bundle; the guest merge and the account merge move seats and sessions and combine stats; account deletion removes seats, stats and the sessions the account sat in alone |
 | AA-8 (metrics and failures) | Done | `GET /v1/admin/metrics?from=&to=` reads up to 92 days of `MetricRollups`; `GET /v1/admin/decisions?day=&class=` runs a Logs Insights query over the day's turn log in the `DecisionApi` log group, settles each turn by its last resolution, and filters by failure class (`PENDING` for a prompt never answered). The admin Lambda may start queries on that log group only. The web admin page calls both routes wherever Cognito is configured |

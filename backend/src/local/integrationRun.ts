@@ -9,7 +9,7 @@ import { setTimeout as wait } from "node:timers/promises";
 const PORT = process.env["PORT"] ?? "4100";
 const base = `http://localhost:${PORT}/`;
 const server = spawn("npx", ["tsx", "src/local/start.ts"], {
-  env: { ...process.env, ALLPLAY_PRESET: "continuous-integration", PORT },
+  env: { ...process.env, CHATTERPLAY_PRESET: "continuous-integration", PORT },
   stdio: ["ignore", "ignore", "inherit"],
 });
 

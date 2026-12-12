@@ -31,9 +31,9 @@ export function renderPage(totalsByPackage) {
     })
     .join("\n");
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>All Play coverage</title>
+<html lang="en"><head><meta charset="utf-8"><title>Chatter Play Games coverage</title>
 <style>body{font:18px system-ui;margin:2rem}td,th{padding:.5rem 1rem;text-align:left;border-bottom:1px solid #ccc}</style>
-</head><body><h1>All Play coverage</h1>
+</head><body><h1>Chatter Play Games coverage</h1>
 <table><thead><tr><th>package</th>${header}</tr></thead><tbody>
 ${rows}
 </tbody></table></body></html>

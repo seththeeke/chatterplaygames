@@ -2,14 +2,14 @@
 
 Status: Day 0 design, 2026-11-17.
 
-This document defines every entity All Play persists, the DynamoDB tables that hold them, the indexes on those tables, and a sample item for each entity. It is the single source of truth for entity names: backend `models/` files and `dao/` folders use the names in this document exactly.
+This document defines every entity Chatter Play Games persists, the DynamoDB tables that hold them, the indexes on those tables, and a sample item for each entity. It is the single source of truth for entity names: backend `models/` files and `dao/` folders use the names in this document exactly.
 
 Related specs: `game-engine.md` (game state shape and rules documents), `action-decision.md` (rate limits and the counters it adds), `authn-authz.md` (player identity), `cdk-stacks.md` (table provisioning).
 
 ## 1. Storage Principles
 
 1. All persistence is DynamoDB in on-demand (PAY_PER_REQUEST) billing mode. No table has provisioned capacity, so idle cost is zero.
-2. One table per entity. Tables are named `AllPlay-<Entity>-<Stage>` where `<Stage>` is `Test` or `Prod`, because both stages share one AWS account.
+2. One table per entity. Tables are named `AllPlay-<Entity>-<Stage>` where `<Stage>` is `Test` or `Prod`, because both stages share one AWS account. `AllPlay` is the product's first name, retained because a table cannot be renamed (`cdk-stacks.md` Section 1.1).
 3. Every table has point-in-time recovery enabled in Prod only, deletion protection enabled in Prod only, and `RemovalPolicy.RETAIN` in both stages.
 4. Every item carries `entityVersion` (integer, the schema version of the item shape) and `createdAt` / `updatedAt` (ISO 8601 UTC strings).
 5. Enum values are stored in ALL_CAPS (`IN_PROGRESS`, `GUEST`).
@@ -21,7 +21,7 @@ Related specs: `game-engine.md` (game state shape and rules documents), `action-
 
 ## 2. Player Identity
 
-A player is anyone who uses All Play, signed in or not. The `playerId` is derived from the caller's Cognito Identity Pool credentials on every API request (`authn-authz.md` Section 4):
+A player is anyone who uses Chatter Play Games, signed in or not. The `playerId` is derived from the caller's Cognito Identity Pool credentials on every API request (`authn-authz.md` Section 4):
 
 | Kind | playerId format | Source |
 |---|---|---|
@@ -46,7 +46,7 @@ A guest who signs up or signs in has their data merged into the account player (
 | ConversationMessage | `AllPlay-ConversationMessages-<Stage>` | The game speaker conversation of one session (`conversational-ai.md` Section 6) | 90 days after the conversation's last message |
 | SystemFlag | `AllPlay-SystemFlags-<Stage>` | Stage-wide switches, such as the andon cord (`productionalization.md` Section 4) | No |
 
-Core game rules documents (Spider Solitaire and every other game built by the All Play team) are not stored in DynamoDB. They are versioned JSON files bundled with the backend (`game-engine.md` Section 3). `GameDefinition` holds only community-built games and is provisioned in the Game Building phase; its key design is fixed here so that the engine's rules repository interface covers both sources from day one.
+Core game rules documents (Spider Solitaire and every other game built by the Chatter Play Games team) are not stored in DynamoDB. They are versioned JSON files bundled with the backend (`game-engine.md` Section 3). `GameDefinition` holds only community-built games and is provisioned in the Game Building phase; its key design is fixed here so that the engine's rules repository interface covers both sources from day one.
 
 ## 4. Player
 
@@ -535,7 +535,7 @@ Sample:
 {
   "flagId": "ANDON",
   "isAndonCordPulled": true,
-  "reason": "AllPlay-Transcribe",
+  "reason": "ChatterPlay-Transcribe",
   "pulledBy": "BUDGET",
   "changedAt": "2026-12-14T08:02:11.000Z",
   "entityVersion": 1,
@@ -568,4 +568,4 @@ Status as of 2026-11-22.
 | DM-2 | Done | `AllPlay-MergeTokens-<Stage>` (`tokenHash`, TTL `ttl`), `models/mergeToken.ts`, in-memory and DynamoDB DAOs on a shared contract run in unit tests and against Test, and `service/player/mergeService.ts`: token issue (32 random bytes, SHA-256 stored), redemption, the guest merge and the account merge, with idempotency tests. Seat and stats steps wait on DM-3 |
 | DM-3 | Done | `AllPlay-GameSessions-<Stage>`, `AllPlay-SeatAssignments-<Stage>` (with `ByPlayerGame`) and `AllPlay-PlayerStats-<Stage>`, each with the guest `ttl`; `models/playerStats.ts`; in-memory DAOs over one shared store and DynamoDB DAOs, on one contract run in unit tests and against Test. Start and end are `TransactWriteItems`; the stats fold, the merge (seats, then preferences, then stats) and the deletion are in `service/gameSession/`. The local server keeps in-memory storage. Known limit: a guest item's `ttl` moves only when that item is written, not with `lastActionAt` |
 | DM-4 | Done | `AllPlay-RateLimits-<Stage>` (`counterKey`, TTL `ttl`), `models/rateLimitCounter.ts`, in-memory and DynamoDB DAOs on one contract run in unit tests and against Test. One conditional `ADD` per window checks and counts |
-| DM-5 | Done | `AllPlay-MetricRollups-<Stage>`, `models/metricRollup.ts`, in-memory and DynamoDB DAOs on one contract (unit tests, and Test on the day 2000-01-01). Live counters come from the session service (starts, wins, abandons) and the turn log (turns, outcomes, failure classes, model calls, tokens, latency buckets); a failed counter write is logged and never fails the request. `AllPlay-MetricsRollup-<Stage>` runs at 00:15 UTC through EventBridge Scheduler (3 retries, a dead-letter queue), scans `Players` once and writes the totals and the p50 and p95 latencies, with alarms on its errors and its dead letters. The local server keeps no counters |
+| DM-5 | Done | `AllPlay-MetricRollups-<Stage>`, `models/metricRollup.ts`, in-memory and DynamoDB DAOs on one contract (unit tests, and Test on the day 2000-01-01). Live counters come from the session service (starts, wins, abandons) and the turn log (turns, outcomes, failure classes, model calls, tokens, latency buckets); a failed counter write is logged and never fails the request. `ChatterPlay-MetricsRollup-<Stage>` runs at 00:15 UTC through EventBridge Scheduler (3 retries, a dead-letter queue), scans `Players` once and writes the totals and the p50 and p95 latencies, with alarms on its errors and its dead letters. The local server keeps no counters |

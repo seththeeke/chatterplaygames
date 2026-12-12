@@ -30,7 +30,7 @@ export async function bootstrap(
     const message = String(error);
     root.render(
       <main role="alert">
-        <h1>All Play could not start</h1>
+        <h1>Chatter Play Games could not start</h1>
         <p>{message}</p>
       </main>,
     );

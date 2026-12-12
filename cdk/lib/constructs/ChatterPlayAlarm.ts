@@ -10,7 +10,7 @@ import { Topic } from "aws-cdk-lib/aws-sns";
 import { Construct } from "constructs";
 import { PROJECT_NAME, resourceName, type StageName } from "../config";
 
-export interface AllPlayAlarmProps {
+export interface ChatterPlayAlarmProps {
   stage: StageName;
   /** Name within the stage, for example `DecisionApiErrors`. */
   name: string;
@@ -25,10 +25,10 @@ export interface AllPlayAlarmProps {
  * topic lives in the pipeline stack, so it is named rather than referenced,
  * and missing data is not a breach.
  */
-export class AllPlayAlarm extends Construct {
+export class ChatterPlayAlarm extends Construct {
   readonly alarm: Alarm;
 
-  constructor(scope: Construct, id: string, props: AllPlayAlarmProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayAlarmProps) {
     super(scope, id);
     this.alarm = new Alarm(this, "Alarm", {
       alarmName: resourceName(props.name, props.stage),

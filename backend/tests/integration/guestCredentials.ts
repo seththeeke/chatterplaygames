@@ -63,7 +63,7 @@ export async function signedFetch(
     return fetch(url, {
       method: init.method ?? "GET",
       headers: {
-        "x-allplay-dev-caller": `guest:${credentials.identityId}`,
+        "x-chatterplay-dev-caller": `guest:${credentials.identityId}`,
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(body === undefined ? {} : { body }),

@@ -1,18 +1,18 @@
 import { Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
-import { AllPlayStage } from "../lib/stage";
+import { ChatterPlayStage } from "../lib/stage";
 import { WEB_FIXTURE, testApp } from "./testApp";
 
 function build(stageName: "Test" | "Prod") {
   const app = testApp();
-  return new AllPlayStage(app, stageName, {
+  return new ChatterPlayStage(app, stageName, {
     stageName,
     webAssetPath: WEB_FIXTURE,
     env: { region: "us-east-1" },
   });
 }
 
-describe("AllPlayStage", () => {
+describe("ChatterPlayStage", () => {
   it("creates the stateful and app stacks with stage names", () => {
     const stage = build("Test");
     expect(stage.stateful.stackName).toBe("AllPlayStateful-Test");
@@ -36,7 +36,7 @@ describe("AllPlayStage", () => {
   it("tags every stack with the project and stage", () => {
     const stage = build("Prod");
     Template.fromStack(stage.app);
-    expect(stage.stateful.tags.tagValues()).toEqual({ Project: "AllPlay", Stage: "Prod" });
-    expect(stage.app.tags.tagValues()).toEqual({ Project: "AllPlay", Stage: "Prod" });
+    expect(stage.stateful.tags.tagValues()).toEqual({ Project: "ChatterPlay", Stage: "Prod" });
+    expect(stage.app.tags.tagValues()).toEqual({ Project: "ChatterPlay", Stage: "Prod" });
   });
 });

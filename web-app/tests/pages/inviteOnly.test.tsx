@@ -14,7 +14,7 @@ describe("invite-only stage", () => {
     const user = userEvent.setup();
     renderApp("/stats", inviteOnly());
     expect(await screen.findByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
-    expect(screen.getByText(/All Play Test is invite only/)).toBeInTheDocument();
+    expect(screen.getByText(/Chatter Play Games Test is invite only/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Create an account" })).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Email"), "pat@example.com");
     await user.type(screen.getByLabelText("Password"), "Secret123");
@@ -51,7 +51,9 @@ describe("invite-only stage", () => {
     ).toBeInTheDocument();
     await user.type(screen.getByLabelText("Type it again"), "Mine12345");
     await user.click(save);
-    expect(await screen.findByRole("heading", { level: 1, name: "All Play" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Chatter Play Games" }),
+    ).toBeInTheDocument();
     expect((await services.player.me()).email).toBe("invited.pat@example.com");
   });
 

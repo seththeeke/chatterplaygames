@@ -2,7 +2,7 @@
   "name": "game-engine-cli",
   "version": "0.1.0",
   "private": true,
-  "description": "Play All Play's Spider Solitaire in the terminal on the in-memory game engine.",
+  "description": "Play Spider Solitaire from Chatter Play Games in the terminal on the in-memory game engine.",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

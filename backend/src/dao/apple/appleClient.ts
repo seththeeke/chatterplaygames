@@ -55,7 +55,7 @@ const JwksSchema = z.object({
 });
 
 /**
- * The parts of Sign in with Apple's REST API All Play uses (authn-authz.md
+ * The parts of Sign in with Apple's REST API Chatter Play Games uses (authn-authz.md
  * section 12): revoking a user's tokens at account deletion, and verifying
  * the server-to-server notifications Apple signs with its published keys.
  */

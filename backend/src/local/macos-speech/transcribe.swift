@@ -1,13 +1,13 @@
-// allplay-macos-speech: transcribes one WAV file with Apple's on-device speech
+// chatterplay-macos-speech: transcribes one WAV file with Apple's on-device speech
 // recognition and writes {"text": "..."} or {"error": "..."} to an output file
-// (local-development.md section 4). It is packaged as AllPlaySpeech.app and
+// (local-development.md section 4). It is packaged as ChatterPlaySpeech.app and
 // launched with `open`, so macOS asks for speech permission for this app
 // rather than for whichever terminal started the local server.
 import Foundation
 import Speech
 
 guard CommandLine.arguments.count == 3 else {
-  FileHandle.standardError.write(Data("usage: allplay-macos-speech <in.wav> <out.json>\n".utf8))
+  FileHandle.standardError.write(Data("usage: chatterplay-macos-speech <in.wav> <out.json>\n".utf8))
   exit(2)
 }
 let url = URL(fileURLWithPath: CommandLine.arguments[1])

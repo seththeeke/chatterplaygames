@@ -64,7 +64,7 @@ export async function withTempWav<T>(
   wav: Uint8Array,
   work: (path: string) => Promise<T>,
 ): Promise<T> {
-  const dir = await mkdtemp(join(tmpdir(), "allplay-speech-"));
+  const dir = await mkdtemp(join(tmpdir(), "chatterplay-speech-"));
   const path = join(dir, "clip.wav");
   try {
     await writeFile(path, wav);

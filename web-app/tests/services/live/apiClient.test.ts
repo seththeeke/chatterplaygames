@@ -12,13 +12,16 @@ describe("API client pause signal", () => {
     const fetchImpl = vi
       .fn()
       .mockReturnValueOnce(
-        reply(500, { code: "ANDON_CORD_PULLED", message: "All Play is paused right now." }),
+        reply(500, {
+          code: "ANDON_CORD_PULLED",
+          message: "Chatter Play Games is paused right now.",
+        }),
       )
       .mockReturnValueOnce(reply(500, { code: "INTERNAL_ERROR", message: "Something went wrong." }))
       .mockReturnValueOnce(reply(200, { ok: true }));
     const api = createApiClient("http://localhost:4000", fetchImpl, undefined, paused);
     await expect(api.get("v1/games", z.object({ ok: z.boolean() }))).rejects.toThrow(
-      "All Play is paused right now.",
+      "Chatter Play Games is paused right now.",
     );
     expect(paused.paused()).toBe(true);
     await expect(api.get("v1/games", z.object({ ok: z.boolean() }))).rejects.toThrow();

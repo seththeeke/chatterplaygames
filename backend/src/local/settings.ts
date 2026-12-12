@@ -46,18 +46,18 @@ export type LocalSettings = z.infer<typeof SettingsSchema>;
 
 /** Reads the preset, then lets any capability variable set explicitly override it. Invalid values throw at startup. */
 export function resolveSettings(env: Readonly<Record<string, string | undefined>>): LocalSettings {
-  const preset = (env["ALLPLAY_PRESET"] ?? "local") as keyof typeof PRESETS;
+  const preset = (env["CHATTERPLAY_PRESET"] ?? "local") as keyof typeof PRESETS;
   const base =
     (PRESETS as Record<string, (typeof PRESETS)[keyof typeof PRESETS] | undefined>)[preset] ??
     PRESETS.local;
   return SettingsSchema.parse({
     preset,
-    storage: env["ALLPLAY_STORAGE"] ?? base.storage,
-    llm: env["ALLPLAY_LLM"] ?? base.llm,
-    speechIn: env["ALLPLAY_SPEECH_IN"] ?? base.speechIn,
-    speechOut: env["ALLPLAY_SPEECH_OUT"] ?? base.speechOut,
-    auth: env["ALLPLAY_AUTH"] ?? base.auth,
+    storage: env["CHATTERPLAY_STORAGE"] ?? base.storage,
+    llm: env["CHATTERPLAY_LLM"] ?? base.llm,
+    speechIn: env["CHATTERPLAY_SPEECH_IN"] ?? base.speechIn,
+    speechOut: env["CHATTERPLAY_SPEECH_OUT"] ?? base.speechOut,
+    auth: env["CHATTERPLAY_AUTH"] ?? base.auth,
     port: env["PORT"] ?? 4000,
-    webOrigin: env["ALLPLAY_WEB_ORIGIN"] ?? "http://localhost:5173",
+    webOrigin: env["CHATTERPLAY_WEB_ORIGIN"] ?? "http://localhost:5173",
   });
 }

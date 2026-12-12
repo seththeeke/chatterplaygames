@@ -116,6 +116,6 @@ describe("API key", () => {
         throw new Error("ENOENT");
       }),
     ).toBeUndefined();
-    expect(readApiKey({}, "/nonexistent/allplay-key")).toBeUndefined();
+    expect(readApiKey({}, "/nonexistent/chatterplay-key")).toBeUndefined();
   });
 });

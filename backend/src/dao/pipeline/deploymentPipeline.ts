@@ -26,7 +26,7 @@ export interface PipelineAction {
 }
 
 /**
- * The All Play pipeline (authn-authz.md section 5). A DAO-layer adapter, so
+ * The Chatter Play Games pipeline (authn-authz.md section 5). A DAO-layer adapter, so
  * services never import the CodePipeline client.
  */
 export interface DeploymentPipeline {

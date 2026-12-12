@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds an existing All Play account to the ADMIN group of a stage's User Pool
+# Adds an existing Chatter Play Games account to the ADMIN group of a stage's User Pool
 # (authn-authz.md section 9). Usage: scripts/grant-admin.sh <Test|Prod> <email>
 # It changes AWS resources, so it follows the CLAUDE.md deploy safety gate.
 # The account takes the admin role at its next sign-in.
@@ -18,9 +18,9 @@ fi
 
 REGION="us-east-1"
 POOL_ID=$(aws cognito-idp list-user-pools --max-results 60 --profile allplays --region "$REGION" \
-  --query "UserPools[?Name=='AllPlay-Users-${STAGE}'].Id | [0]" --output text)
+  --query "UserPools[?Name=='ChatterPlay-Users-${STAGE}'].Id | [0]" --output text)
 if [[ -z "$POOL_ID" || "$POOL_ID" == "None" ]]; then
-  echo "grant-admin: no AllPlay-Users-${STAGE} user pool." >&2
+  echo "grant-admin: no ChatterPlay-Users-${STAGE} user pool." >&2
   exit 1
 fi
 

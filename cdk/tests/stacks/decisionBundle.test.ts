@@ -1,11 +1,11 @@
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
-import { AllPlayStage } from "../../lib/stage";
+import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 const synth = (stageName: "Test" | "Prod") =>
   Template.fromStack(
-    new AllPlayStage(testApp(), stageName, {
+    new ChatterPlayStage(testApp(), stageName, {
       stageName,
       webAssetPath: WEB_FIXTURE,
       env: { region: "us-east-1" },
@@ -15,9 +15,9 @@ const synth = (stageName: "Test" | "Prod") =>
 describe("decision bundle", () => {
   const app = synth("Test");
 
-  it("serves the decision routes from AllPlay-DecisionApi, keeping its turn log 30 days", () => {
+  it("serves the decision routes from ChatterPlay-DecisionApi, keeping its turn log 30 days", () => {
     app.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: "AllPlay-DecisionApi-Test",
+      FunctionName: "ChatterPlay-DecisionApi-Test",
       MemorySize: 1024,
       Timeout: 10,
       Environment: {
@@ -32,7 +32,7 @@ describe("decision bundle", () => {
       },
     });
     app.hasResourceProperties("AWS::Logs::LogGroup", {
-      LogGroupName: "/aws/lambda/AllPlay-DecisionApi-Test",
+      LogGroupName: "/aws/lambda/ChatterPlay-DecisionApi-Test",
       RetentionInDays: 30,
     });
     for (const routeKey of [
@@ -54,7 +54,7 @@ describe("decision bundle", () => {
   it("answers fixed test commands in Test only", () => {
     const prod = JSON.stringify(
       synth("Prod").findResources("AWS::Lambda::Function", {
-        Properties: { FunctionName: "AllPlay-DecisionApi-Prod" },
+        Properties: { FunctionName: "ChatterPlay-DecisionApi-Prod" },
       }),
     );
     expect(prod).toContain("DECIDER_MODEL_ID");
@@ -82,10 +82,10 @@ describe("decision bundle", () => {
 
   it("raises the stage's alarms on the alert topic", () => {
     for (const name of [
-      "AllPlay-DecisionApiErrors-Test",
-      "AllPlay-GameApiErrors-Test",
-      "AllPlay-Api5xx-Test",
-      "AllPlay-BedrockThrottled-Test",
+      "ChatterPlay-DecisionApiErrors-Test",
+      "ChatterPlay-GameApiErrors-Test",
+      "ChatterPlay-Api5xx-Test",
+      "ChatterPlay-BedrockThrottled-Test",
     ])
       app.hasResourceProperties("AWS::CloudWatch::Alarm", {
         AlarmName: name,
@@ -97,11 +97,11 @@ describe("decision bundle", () => {
     app.hasResourceProperties("AWS::Logs::MetricFilter", {
       FilterPattern: '"BEDROCK_THROTTLED"',
       MetricTransformations: [
-        Match.objectLike({ MetricNamespace: "AllPlay", MetricName: "BedrockThrottledTest" }),
+        Match.objectLike({ MetricNamespace: "ChatterPlay", MetricName: "BedrockThrottledTest" }),
       ],
     });
     expect(JSON.stringify(app.findResources("AWS::CloudWatch::Alarm"))).toContain(
-      ":AllPlay-Alerts",
+      ":ChatterPlay-Alerts",
     );
   });
 });

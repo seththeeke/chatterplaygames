@@ -20,7 +20,9 @@ describe("bootstrap", () => {
     stubFetch({ stage: "LOCAL", dataMode: "MEMORY" });
     await import("../src/main");
     await waitFor(() => {
-      expect(screen.getByRole("heading", { level: 1, name: "All Play" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Chatter Play Games" }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -53,8 +55,8 @@ describe("bootstrap", () => {
       identityPoolId: "us-east-1:pool",
       oauthDomain: "allplay-test-x.auth.us-east-1.amazoncognito.com",
     });
-    sessionStorage.setItem("allplay.pendingProvider", "GOOGLE");
-    window.history.replaceState(null, "", "/?error_description=ALLPLAY_ACCOUNT_LINKED");
+    sessionStorage.setItem("chatterplay.pendingProvider", "GOOGLE");
+    window.history.replaceState(null, "", "/?error_description=CHATTERPLAY_ACCOUNT_LINKED");
     const { bootstrap } = await import("../src/bootstrap");
     const container = document.createElement("div");
     await bootstrap(container);

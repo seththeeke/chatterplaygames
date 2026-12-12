@@ -122,22 +122,22 @@ function speechOutput(
   if (settings.speechOut === "recording") return createRecordingTts();
   if (settings.speechOut === "polly")
     return createPolly({
-      region: env["ALLPLAY_AWS_REGION"] ?? DEFAULT_AWS_REGION,
-      voiceId: env["ALLPLAY_POLLY_VOICE"] ?? "Ruth",
+      region: env["CHATTERPLAY_AWS_REGION"] ?? DEFAULT_AWS_REGION,
+      voiceId: env["CHATTERPLAY_POLLY_VOICE"] ?? "Ruth",
     });
   return createKokoro({
     python: `${LOCAL_DIR}kokoro/venv/bin/python`,
     worker: fileURLToPath(new URL("./kokoro/worker.py", import.meta.url)),
     model: `${LOCAL_DIR}kokoro/kokoro-v1.0.onnx`,
     voices: `${LOCAL_DIR}kokoro/voices-v1.0.bin`,
-    voice: env["ALLPLAY_KOKORO_VOICE"] ?? "af_heart",
+    voice: env["CHATTERPLAY_KOKORO_VOICE"] ?? "af_heart",
   });
 }
 
 /**
  * The caller under `cognito-test`: a verified Test pool ID token in
  * `Authorization: Bearer`, else the guest's Test Identity Pool identity in
- * `x-allplay-identity-id`, else the default local guest.
+ * `x-chatterplay-identity-id`, else the default local guest.
  */
 export function cognitoCaller(
   verifyToken: (token: string) => Promise<VerifiedAccount | null>,
@@ -149,7 +149,7 @@ export function cognitoCaller(
       if (account !== null)
         return { tier: account.groups.includes("ADMIN") ? "admin" : "player", id: account.sub };
     }
-    const identityId = headers["x-allplay-identity-id"];
+    const identityId = headers["x-chatterplay-identity-id"];
     if (typeof identityId === "string" && /^[\w-]+:[0-9a-f-]+$/.test(identityId))
       return { tier: "guest", id: identityId };
     return devCaller({});
@@ -165,12 +165,12 @@ function languageModel(
   if (settings.llm === "fake") return createFixedResponseLlm(createFakeLlm());
   if (settings.llm === "bedrock")
     return createBedrockLlm({
-      modelId: env["ALLPLAY_BEDROCK_MODEL"] ?? DEFAULT_BEDROCK_MODEL,
-      region: env["ALLPLAY_AWS_REGION"] ?? DEFAULT_AWS_REGION,
+      modelId: env["CHATTERPLAY_BEDROCK_MODEL"] ?? DEFAULT_BEDROCK_MODEL,
+      region: env["CHATTERPLAY_AWS_REGION"] ?? DEFAULT_AWS_REGION,
     });
-  const model = env["ALLPLAY_CLAUDE_MODEL"] ?? DEFAULT_CLAUDE_MODEL;
+  const model = env["CHATTERPLAY_CLAUDE_MODEL"] ?? DEFAULT_CLAUDE_MODEL;
   if (settings.llm === "claude-code")
-    return createClaudeCodeLlm({ binary: env["ALLPLAY_CLAUDE_BIN"] ?? "claude", model });
+    return createClaudeCodeLlm({ binary: env["CHATTERPLAY_CLAUDE_BIN"] ?? "claude", model });
   return createClaudeApiLlm({ apiKey: readApiKey(env, `${LOCAL_DIR}anthropic-api-key`), model });
 }
 
@@ -179,19 +179,19 @@ function speechCandidates(
   settings: LocalSettings,
   env: Readonly<Record<string, string | undefined>>,
 ): SpeechToText[] {
-  const macos = createMacosSpeech(`${LOCAL_DIR}AllPlaySpeech.app`);
+  const macos = createMacosSpeech(`${LOCAL_DIR}ChatterPlaySpeech.app`);
   const whisper = createWhisperCpp({
-    binary: env["ALLPLAY_WHISPER_BIN"] ?? "whisper-cli",
-    model: env["ALLPLAY_WHISPER_MODEL"] ?? `${LOCAL_DIR}models/ggml-base.en.bin`,
+    binary: env["CHATTERPLAY_WHISPER_BIN"] ?? "whisper-cli",
+    model: env["CHATTERPLAY_WHISPER_MODEL"] ?? `${LOCAL_DIR}models/ggml-base.en.bin`,
   });
   if (settings.speechIn === "auto") return [macos, whisper];
   if (settings.speechIn === "macos") return [macos];
   if (settings.speechIn === "whisper") return [whisper];
   if (settings.speechIn === "transcribe") {
-    const vocabularyName = env["ALLPLAY_TRANSCRIBE_VOCABULARY"];
+    const vocabularyName = env["CHATTERPLAY_TRANSCRIBE_VOCABULARY"];
     return [
       createTranscribe({
-        region: env["ALLPLAY_AWS_REGION"] ?? DEFAULT_AWS_REGION,
+        region: env["CHATTERPLAY_AWS_REGION"] ?? DEFAULT_AWS_REGION,
         ...(vocabularyName === undefined ? {} : { vocabularyName }),
       }),
     ];
@@ -219,9 +219,9 @@ export async function createLocalProviders(
       ? (candidates[0] as SpeechToText)
       : speechToText;
   const llm = overrides.llm ?? languageModel(settings, env);
-  const authRegion = env["ALLPLAY_AUTH_REGION"] ?? "us-east-1";
-  const authPool = env["ALLPLAY_AUTH_USER_POOL_ID"];
-  const authClient = env["ALLPLAY_AUTH_CLIENT_ID"];
+  const authRegion = env["CHATTERPLAY_AUTH_REGION"] ?? "us-east-1";
+  const authPool = env["CHATTERPLAY_AUTH_USER_POOL_ID"];
+  const authClient = env["CHATTERPLAY_AUTH_CLIENT_ID"];
   const cognitoReady = authPool !== undefined && authClient !== undefined;
   const callerOf =
     settings.auth === "cognito-test" && (cognitoReady || overrides.verifyToken !== undefined)
@@ -246,10 +246,10 @@ export async function createLocalProviders(
     const conversations = createInMemoryConversationMessageDao();
     const gameData = createPlayerGameData({ ...gameTables, conversations });
     const playerDao = createInMemoryPlayerDao();
-    /* Unlimited locally unless ALLPLAY_DEFAULT_GAME_LIMIT names one, such as 5/DAY (productionalization.md section 5). */
+    /* Unlimited locally unless CHATTERPLAY_DEFAULT_GAME_LIMIT names one, such as 5/DAY (productionalization.md section 5). */
     const allowance = createGameAllowanceService({
       players: playerDao,
-      defaultLimit: parseGameLimit(process.env["ALLPLAY_DEFAULT_GAME_LIMIT"]),
+      defaultLimit: parseGameLimit(process.env["CHATTERPLAY_DEFAULT_GAME_LIMIT"]),
       ...(overrides.now ? { now: overrides.now } : {}),
     });
     const sessions = createGameSessionService({
@@ -376,7 +376,7 @@ export async function createLocalProviders(
               setting: "mock",
               provider: "development header",
               available: true,
-              detail: "Guest, player or admin from x-allplay-dev-caller.",
+              detail: "Guest, player or admin from x-chatterplay-dev-caller.",
             }
           : {
               setting: "cognito-test",
@@ -384,7 +384,7 @@ export async function createLocalProviders(
               available: cognitoReady || overrides.verifyToken !== undefined,
               detail: cognitoReady
                 ? `Test User Pool ${authPool}.`
-                : "Set ALLPLAY_AUTH_USER_POOL_ID and ALLPLAY_AUTH_CLIENT_ID (npm run dev:aws-auth does).",
+                : "Set CHATTERPLAY_AUTH_USER_POOL_ID and CHATTERPLAY_AUTH_CLIENT_ID (npm run dev:aws-auth does).",
             },
       speechOut: {
         setting: settings.speechOut,

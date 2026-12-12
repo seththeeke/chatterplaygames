@@ -17,9 +17,9 @@ import { silentWav } from "./fakeSpeech";
 const wav = silentWav();
 
 function fakeApp(): string {
-  const app = join(mkdtempSync(join(tmpdir(), "allplay-app-")), "AllPlaySpeech.app");
+  const app = join(mkdtempSync(join(tmpdir(), "chatterplay-app-")), "ChatterPlaySpeech.app");
   mkdirSync(join(app, "Contents", "MacOS"), { recursive: true });
-  writeFileSync(join(app, "Contents", "MacOS", "allplay-macos-speech"), "");
+  writeFileSync(join(app, "Contents", "MacOS", "chatterplay-macos-speech"), "");
   return app;
 }
 
@@ -48,7 +48,7 @@ describe("speech helpers", () => {
       stderr: "err",
     });
     expect((await runCommand("node", ["-e", "process.exit(3)"])).code).toBe(3);
-    expect((await runCommand("definitely-not-a-command-allplay", [])).code).toBe(127);
+    expect((await runCommand("definitely-not-a-command-chatterplay", [])).code).toBe(127);
     expect(
       (await runCommand("node", ["-e", "setTimeout(() => {}, 5000)"], { timeoutMs: 50 })).code,
     ).toBe(124);
@@ -112,7 +112,7 @@ describe("macOS speech", () => {
 });
 
 describe("whisper.cpp", () => {
-  const model = join(mkdtempSync(join(tmpdir(), "allplay-model-")), "ggml-base.en.bin");
+  const model = join(mkdtempSync(join(tmpdir(), "chatterplay-model-")), "ggml-base.en.bin");
   writeFileSync(model, "model");
   const runner = (code: number, stdout = ""): CommandRunner =>
     vi.fn(() => Promise.resolve({ code, stdout, stderr: code === 0 ? "" : "boom" }));

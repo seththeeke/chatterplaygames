@@ -38,7 +38,7 @@ export function AppShell(): React.JSX.Element {
           className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-1"
         >
           <NavLink to="/" end className={navClass}>
-            All Play
+            Chatter Play Games
           </NavLink>
           <NavLink to="/stats" className={navClass}>
             Stats

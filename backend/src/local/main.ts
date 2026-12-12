@@ -13,7 +13,7 @@ export async function startLocalServer(
   const server = createLocalServer(providers);
   await new Promise<void>((resolve) => server.listen(settings.port, "127.0.0.1", resolve));
   const status = await providers.status();
-  logger.info("All Play local server ready", {
+  logger.info("Chatter Play Games local server ready", {
     url: `http://localhost:${String(settings.port)}`,
     preset: settings.preset,
     ...Object.fromEntries(

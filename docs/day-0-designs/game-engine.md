@@ -2,7 +2,7 @@
 
 Status: Day 0 design, 2026-11-17.
 
-The game engine is the backbone of All Play. It interprets declarative rules documents, owns all game state transitions, enumerates every legal action, and is the only component that can change a game. Everything else (the HTTP API, the action decider, the clients) talks to it through the public interface defined here.
+The game engine is the backbone of Chatter Play Games. It interprets declarative rules documents, owns all game state transitions, enumerates every legal action, and is the only component that can change a game. Everything else (the HTTP API, the action decider, the clients) talks to it through the public interface defined here.
 
 Related specs: `data-model.md` (persistence of engine state), `action-decision.md` (consumer of legal actions), `spider-solitaire.md` (the first rules document), `cdk-stacks.md` (hosting).
 
@@ -504,7 +504,7 @@ Face-down cards carry no id, suit or rank, because card ids are assigned in crea
 
 The game session service (`backend/src/service/gameSession/`) is the only caller of the engine for session play. It loads and saves `GameSession` items, holds seat checks, updates `SeatAssignment` and `PlayerStats`, and writes metric counters. Starting a session writes the session and its seat in one transaction; ending one (a win or an abandon) writes the session, its seats and the seat holders' `PlayerStats` in one transaction (`data-model.md` Sections 6 to 8). A move that leaves the session in progress writes only the session. The action decider calls this service, never the engine directly, for validation and application, so every game mutation goes through one code path.
 
-All routes are on the All Play HTTP API, authorized with IAM (`authn-authz.md` Section 4). The caller's `playerId` comes from the request context, never from the body.
+All routes are on the Chatter Play Games HTTP API, authorized with IAM (`authn-authz.md` Section 4). The caller's `playerId` comes from the request context, never from the body.
 
 | Method and path | Purpose |
 |---|---|
@@ -717,7 +717,7 @@ Status as of 2026-11-20: closed. The in-memory game engine, Spider Solitaire and
 | GE-10 | Done | `createGameSessionService` on `GameSessionDao`, `createInMemoryGameSessionDao`, gzip state codec, ULIDs, shared DAO contract tests; the summary holds vars and derived vars |
 | GE-11 | Done | `tests/integration/sessions.integration.test.ts` plays a guest game through the deployed API in Test (start, resume, move, stale version, undo, abandon, stats), checks the catalog in both stages, and times 19 warm moves. The targets are server time; measured from the verification step the time includes the network, so it is held to 400 ms at p50 and 1000 ms at p95, and the measured values are printed. The same suite runs against the local server (LD-5) |
 | GE-12 | Done | `backend/tests/functional/`: one-suit win, dead-end loss and abandon, undo out of the dead end, stale version conflict, Hoyle final deal, and the two- and four-suit golden wins through the session service |
-| GE-13 | Done | The session routes and controllers, with the transactional `SeatAssignment` and `PlayerStats` writes (DM-3), served by `AllPlay-GameApi-<Stage>` (CDK-8: 1024 MB, 10 s, item calls on the three game tables only) and by the local server. The deployed web app still plays in memory until WP-1 |
+| GE-13 | Done | The session routes and controllers, with the transactional `SeatAssignment` and `PlayerStats` writes (DM-3), served by `ChatterPlay-GameApi-<Stage>` (CDK-8: 1024 MB, 10 s, item calls on the three game tables only) and by the local server. The deployed web app still plays in memory until WP-1 |
 
 Spider legs SP-1 to SP-5 are done:
 

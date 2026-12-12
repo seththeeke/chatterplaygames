@@ -12,7 +12,7 @@ test("the sign-in page of an invite-only stage has no accessibility violations",
 
 test("home page loads with no accessibility violations", async ({ page }) => {
   await open(page, "/");
-  await expect(page.getByRole("heading", { level: 1, name: "All Play" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Chatter Play Games" })).toBeVisible();
   expect((await axe(page)).violations).toEqual([]);
 });
 

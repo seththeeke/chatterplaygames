@@ -3,12 +3,15 @@ import { Match, Template } from "aws-cdk-lib/assertions";
 import { AwsSolutionsChecks } from "cdk-nag";
 import { describe, expect, it } from "vitest";
 import type { StageName } from "../../lib/config";
-import { AllPlayTable, type AllPlayTableProps } from "../../lib/constructs/AllPlayTable";
+import {
+  ChatterPlayTable,
+  type ChatterPlayTableProps,
+} from "../../lib/constructs/ChatterPlayTable";
 
-function synth(stage: StageName, overrides: Partial<AllPlayTableProps> = {}) {
+function synth(stage: StageName, overrides: Partial<ChatterPlayTableProps> = {}) {
   const app = new App();
   const stack = new Stack(app, `TableStack${stage}`);
-  new AllPlayTable(stack, "Players", {
+  new ChatterPlayTable(stack, "Players", {
     stage,
     entity: "Players",
     partitionKey: { name: "playerId" },
@@ -17,7 +20,7 @@ function synth(stage: StageName, overrides: Partial<AllPlayTableProps> = {}) {
   return { app, stack, template: Template.fromStack(stack) };
 }
 
-describe("AllPlayTable", () => {
+describe("ChatterPlayTable", () => {
   it("creates an on-demand, stage-named table that is retained on deletion", () => {
     const { template } = synth("Test");
     template.hasResource("AWS::DynamoDB::GlobalTable", {

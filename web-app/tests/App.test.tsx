@@ -10,7 +10,9 @@ describe("App", () => {
   it("renders the home page at /", async () => {
     renderAt("/");
     await screen.findAllByRole("link", { name: /Spider Solitaire/ });
-    expect(screen.getByRole("heading", { level: 1, name: "All Play" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Chatter Play Games" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
   });
 
@@ -25,6 +27,8 @@ describe("App", () => {
   it("uses the browser router by default", () => {
     window.history.pushState({}, "", "/");
     render(<App config={config} />);
-    expect(screen.getByRole("heading", { level: 1, name: "All Play" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Chatter Play Games" }),
+    ).toBeInTheDocument();
   });
 });

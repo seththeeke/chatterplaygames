@@ -1,5 +1,5 @@
 {
-  "name": "@allplay/cdk",
+  "name": "@chatterplay/cdk",
   "private": true,
   "type": "module",
   "engines": {

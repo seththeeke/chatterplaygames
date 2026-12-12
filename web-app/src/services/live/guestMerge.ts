@@ -15,7 +15,7 @@ interface PendingToken {
 }
 
 /** Where a guest's merge token waits for the sign-in to finish (authn-authz.md section 6, step 1). */
-export const MERGE_TOKEN_KEY = "allplay.mergeToken";
+export const MERGE_TOKEN_KEY = "chatterplay.mergeToken";
 
 /** The HTTP status of a failed call, from either API client, or null for a network failure. */
 function statusOf(failure: unknown): number | null {

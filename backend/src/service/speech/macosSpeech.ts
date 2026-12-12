@@ -10,7 +10,7 @@ const HelperOutputSchema = z.union([
 ]);
 
 /**
- * Apple's on-device speech recognition through AllPlaySpeech.app, built by
+ * Apple's on-device speech recognition through ChatterPlaySpeech.app, built by
  * `npm run setup:speech:macos` (local-development.md section 4). The app is
  * launched with `open` so macOS grants speech permission to it, not to the
  * terminal running the server; it writes its result to a file.
@@ -25,7 +25,7 @@ export function createMacosSpeech(
     transcriptSource: "MACOS_SPEECH",
     status: async () => {
       if (platform !== "darwin") return { available: false, detail: "macOS speech needs macOS." };
-      if (!(await exists(join(appPath, "Contents", "MacOS", "allplay-macos-speech")))) {
+      if (!(await exists(join(appPath, "Contents", "MacOS", "chatterplay-macos-speech")))) {
         return {
           available: false,
           detail: "Not built. Run npm run setup:speech:macos in backend/.",

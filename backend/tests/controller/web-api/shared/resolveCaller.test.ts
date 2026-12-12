@@ -25,7 +25,7 @@ const deployedGuest = {
     amr: ["unauthenticated"],
   },
   userArn:
-    "arn:aws:sts::123456789012:assumed-role/AllPlay-GuestRole-Test/CognitoIdentityCredentials",
+    "arn:aws:sts::123456789012:assumed-role/ChatterPlay-GuestRole-Test/CognitoIdentityCredentials",
 };
 const deployedAccount = (role: string) => ({
   cognitoIdentity: {
@@ -48,9 +48,9 @@ describe("resolveCaller", () => {
       identityId: "us-east-1:guest-1",
     });
     for (const [role, tier] of [
-      ["AllPlay-PlayerRole-Test", "PLAYER"],
-      ["AllPlay-PlayerPlusRole-Test", "PLAYER_PLUS"],
-      ["AllPlay-AdminRole-Test", "ADMIN"],
+      ["ChatterPlay-PlayerRole-Test", "PLAYER"],
+      ["ChatterPlay-PlayerPlusRole-Test", "PLAYER_PLUS"],
+      ["ChatterPlay-AdminRole-Test", "ADMIN"],
       ["SomethingElse", "PLAYER"],
     ] as const) {
       expect(resolveCaller(event(deployedAccount(role)), POOL)).toEqual({

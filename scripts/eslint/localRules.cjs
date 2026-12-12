@@ -226,7 +226,7 @@ const entryOnlyRule = {
 };
 
 module.exports = {
-  meta: { name: "allplay-local-rules" },
+  meta: { name: "chatterplay-local-rules" },
   rules: {
     "comment-format": commentFormatRule,
     "import-boundary": importBoundaryRule,

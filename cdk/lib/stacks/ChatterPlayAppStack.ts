@@ -14,22 +14,22 @@ import {
   playersRoutes,
 } from "../../../backend/src/controller/web-api/players/playersRoutes";
 import { PROJECT_NAME, resourceName, STAGE_SETTINGS, type StageName } from "../config";
-import { AllPlayAlarm } from "../constructs/AllPlayAlarm";
-import { AllPlayApi } from "../constructs/AllPlayApi";
-import { AllPlayFunction } from "../constructs/AllPlayFunction";
+import { ChatterPlayAlarm } from "../constructs/ChatterPlayAlarm";
+import { ChatterPlayApi } from "../constructs/ChatterPlayApi";
+import { ChatterPlayFunction } from "../constructs/ChatterPlayFunction";
 import { ScheduledJob } from "../constructs/ScheduledJob";
 import { IdentityAccess } from "../constructs/IdentityAccess";
 import { WebHosting } from "../constructs/WebHosting";
-import type { AllPlayStatefulStack } from "./AllPlayStatefulStack";
+import type { ChatterPlayStatefulStack } from "./ChatterPlayStatefulStack";
 
 /** The decider's model (action-decision.md section 8, productionalization.md section 8): a US cross-region inference profile. */
 export const DECIDER_MODEL_ID = "us.amazon.nova-2-lite-v1:0";
 /** The regions that profile routes to; Bedrock checks the grant in each. */
 const DECIDER_MODEL_REGIONS = ["us-east-1", "us-east-2", "us-west-2"];
 
-export interface AllPlayAppStackProps extends StackProps {
+export interface ChatterPlayAppStackProps extends StackProps {
   stage: StageName;
-  stateful: AllPlayStatefulStack;
+  stateful: ChatterPlayStatefulStack;
   /** Directory holding the web app's production build. */
   webAssetPath: string;
 }
@@ -39,10 +39,10 @@ export interface AllPlayAppStackProps extends StackProps {
  * (cdk-stacks.md section 2). It depends on the stateful stack, never the
  * reverse. The walking skeleton holds the web app and the health route.
  */
-export class AllPlayAppStack extends Stack {
+export class ChatterPlayAppStack extends Stack {
   readonly stage: StageName;
   readonly web: WebHosting;
-  readonly api: AllPlayApi;
+  readonly api: ChatterPlayApi;
   readonly apiUrl: CfnOutput;
   readonly webUrl: CfnOutput;
   readonly webClientId: CfnOutput;
@@ -53,16 +53,16 @@ export class AllPlayAppStack extends Stack {
   /** Guest and signed-in AWS credentials and the four roles (authn-authz.md section 4). */
   readonly identity: IdentityAccess;
 
-  constructor(scope: Construct, id: string, props: AllPlayAppStackProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayAppStackProps) {
     super(scope, id, props);
     this.stage = props.stage;
     this.addStackDependency(props.stateful);
     this.web = new WebHosting(this, "Web", { stage: props.stage, assetPath: props.webAssetPath });
-    this.api = new AllPlayApi(this, "Api", {
+    this.api = new ChatterPlayApi(this, "Api", {
       stage: props.stage,
       allowedOrigins: [this.web.origin],
     });
-    const health = new AllPlayFunction(this, "HealthApi", {
+    const health = new ChatterPlayFunction(this, "HealthApi", {
       stage: props.stage,
       name: "HealthApi",
       entry: "controller/web-api/health/handler.ts",
@@ -81,7 +81,7 @@ export class AllPlayAppStack extends Stack {
       urls: webUrls,
     });
     this.iosClient = users.appClient(this, "IosClient", resourceName("iOS", props.stage), {
-      urls: ["allplay://auth/"],
+      urls: ["chatterplay://auth/"],
     });
     this.identity = new IdentityAccess(this, "Identity", {
       stage: props.stage,
@@ -137,7 +137,7 @@ export class AllPlayAppStack extends Stack {
         }),
       );
     };
-    const playerApi = new AllPlayFunction(this, "PlayerApi", {
+    const playerApi = new ChatterPlayFunction(this, "PlayerApi", {
       stage: props.stage,
       name: "PlayerApi",
       entry: "controller/web-api/players/handler.ts",
@@ -203,7 +203,7 @@ export class AllPlayAppStack extends Stack {
     grantGameData(playerApi.function);
     this.api.addPublicRoute("AppleNotifications", appleNotificationsRoute, playerApi.function);
     this.api.addBundle("Players", playersRoutes, playerApi.function);
-    const adminApi = new AllPlayFunction(this, "AdminApi", {
+    const adminApi = new ChatterPlayFunction(this, "AdminApi", {
       stage: props.stage,
       name: "AdminApi",
       entry: "controller/web-api/admin/handler.ts",
@@ -269,7 +269,7 @@ export class AllPlayAppStack extends Stack {
      * start or an end also puts seats and folds stats; resume reads the
      * ByPlayerGame index (data-model.md sections 6 to 8).
      */
-    const gameApi = new AllPlayFunction(this, "GameApi", {
+    const gameApi = new ChatterPlayFunction(this, "GameApi", {
       stage: props.stage,
       name: "GameApi",
       entry: "controller/web-api/game/handler.ts",
@@ -302,7 +302,7 @@ export class AllPlayAppStack extends Stack {
      * calls Bedrock. Its logs are the turn log, kept 30 days. Test answers
      * "itest" commands with fixed responses for its integration tests (AD-7).
      */
-    const decisionApi = new AllPlayFunction(this, "DecisionApi", {
+    const decisionApi = new ChatterPlayFunction(this, "DecisionApi", {
       stage: props.stage,
       name: "DecisionApi",
       entry: "controller/web-api/decisions/handler.ts",
@@ -382,7 +382,7 @@ export class AllPlayAppStack extends Stack {
         }),
       );
     /* The daily rollup scans players once and writes the previous day's totals. */
-    const rollup = new AllPlayFunction(this, "MetricsRollup", {
+    const rollup = new ChatterPlayFunction(this, "MetricsRollup", {
       stage: props.stage,
       name: "MetricsRollup",
       entry: "controller/scheduled/metricsRollup.ts",
@@ -480,14 +480,14 @@ export class AllPlayAppStack extends Stack {
       reason:
         "logs:GetQueryResults has no resource-level permissions; the admin Lambda can start queries only on the turn log group.",
     });
-    new AllPlayAlarm(this, "MetricsRollupErrors", {
+    new ChatterPlayAlarm(this, "MetricsRollupErrors", {
       stage: props.stage,
       name: "MetricsRollupErrors",
       metric: rollup.function.metricErrors({ period: Duration.days(1), statistic: "Sum" }),
       threshold: 1,
       description: "The daily metrics rollup failed.",
     });
-    new AllPlayAlarm(this, "MetricsRollupDeadLetters", {
+    new ChatterPlayAlarm(this, "MetricsRollupDeadLetters", {
       stage: props.stage,
       name: "MetricsRollupDeadLetters",
       metric: rollupJob.deadLetters.metricApproximateNumberOfMessagesVisible({
@@ -522,11 +522,11 @@ export class AllPlayAppStack extends Stack {
   /** The stage's alarms (cdk-stacks.md section 9.1); the rollup's join with DM-5. */
   private addAlarms(
     stage: StageName,
-    functions: { decisionApi: AllPlayFunction; gameApi: AllPlayFunction },
+    functions: { decisionApi: ChatterPlayFunction; gameApi: ChatterPlayFunction },
   ): void {
     const fiveMinutes = Duration.minutes(5);
     for (const [name, fn] of Object.entries(functions)) {
-      new AllPlayAlarm(this, `${name}Errors`, {
+      new ChatterPlayAlarm(this, `${name}Errors`, {
         stage,
         name: `${name.charAt(0).toUpperCase()}${name.slice(1)}Errors`,
         metric: fn.function.metricErrors({ period: fiveMinutes, statistic: "Sum" }),
@@ -534,7 +534,7 @@ export class AllPlayAppStack extends Stack {
         description: `${fn.function.functionName} failed at least 5 times in 5 minutes.`,
       });
     }
-    new AllPlayAlarm(this, "Api5xx", {
+    new ChatterPlayAlarm(this, "Api5xx", {
       stage,
       name: "Api5xx",
       metric: new Metric({
@@ -554,7 +554,7 @@ export class AllPlayAppStack extends Stack {
       metricName: `BedrockThrottled${stage}`,
       metricValue: "1",
     });
-    new AllPlayAlarm(this, "BedrockThrottledAlarm", {
+    new ChatterPlayAlarm(this, "BedrockThrottledAlarm", {
       stage,
       name: "BedrockThrottled",
       metric: throttled.metric({ period: fiveMinutes, statistic: "Sum" }),

@@ -1,5 +1,5 @@
 {
-  "name": "@allplay/web-app",
+  "name": "@chatterplay/web-app",
   "private": true,
   "type": "module",
   "engines": {

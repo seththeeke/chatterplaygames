@@ -4,7 +4,7 @@ import type { PlayerService } from "../types";
 import type { MemoryStore } from "./memoryStore";
 
 /** Where the signed-in mock player is kept; the local development caller is read from it. */
-export const PLAYER_KEY = "allplay.memory.player";
+export const PLAYER_KEY = "chatterplay.memory.player";
 const KEY = PLAYER_KEY;
 const GUEST: PlayerMe = {
   playerId: "GUEST#local-prototype",

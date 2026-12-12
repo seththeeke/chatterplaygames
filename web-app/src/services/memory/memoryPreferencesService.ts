@@ -9,7 +9,7 @@ import { mergeDefined } from "../mergeDefined";
 import type { PreferencesService } from "../types";
 import type { MemoryStore } from "./memoryStore";
 
-const KEY = "allplay.memory.preferences";
+const KEY = "chatterplay.memory.preferences";
 const StoredPreferencesSchema = z.looseObject({ app: z.record(z.string(), z.unknown()) });
 
 export function createMemoryPreferencesService(store: MemoryStore): PreferencesService {

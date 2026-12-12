@@ -21,8 +21,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "paths": {
-      "@allplay/api-models": ["../backend/src/models/api/index.ts"],
-      "@allplay/api-models/*": ["../backend/src/models/api/*"],
+      "@chatterplay/api-models": ["../backend/src/models/api/index.ts"],
+      "@chatterplay/api-models/*": ["../backend/src/models/api/*"],
       "zod": ["./node_modules/zod"]
     },
     "allowImportingTsExtensions": true

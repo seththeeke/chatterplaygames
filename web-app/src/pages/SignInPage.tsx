@@ -48,7 +48,7 @@ export function SignInPage(): React.JSX.Element {
       />
       {service.inviteOnly ? (
         <p role="status" className="rounded-2xl border-4 border-line bg-surface p-4 text-2xl">
-          All Play Test is invite only. Sign in with the email your invitation went to.
+          Chatter Play Games Test is invite only. Sign in with the email your invitation went to.
         </p>
       ) : null}
       {choosing ? (

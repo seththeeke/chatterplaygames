@@ -67,9 +67,9 @@ export function cognitoConfigOf(config: AppConfig): CognitoConfig | null {
   };
 }
 
-const API = "AllPlay";
+const API = "ChatterPlay";
 /** Where the provider of a pending redirect sign-in is kept, so a linked sign-in can be retried. */
-export const PENDING_PROVIDER_KEY = "allplay.pendingProvider";
+export const PENDING_PROVIDER_KEY = "chatterplay.pendingProvider";
 const AMPLIFY_PROVIDERS = { GOOGLE: "Google", APPLE: "Apple" } as const;
 
 /**
@@ -105,9 +105,9 @@ export function configureAmplify(config: CognitoConfig, origin: string): void {
 /** Stable tokens from the sign-up triggers (authn-authz.md section 3.2), turned into plain words. */
 export function accountMessage(failure: unknown): Error {
   const text = failure instanceof Error ? failure.message : String(failure);
-  if (text.includes("ALLPLAY_INVITE_ONLY"))
+  if (text.includes("CHATTERPLAY_INVITE_ONLY"))
     return new Error("This stage is invite only. Ask the owner for an invitation.");
-  if (text.includes("ALLPLAY_USE_SOCIAL_SIGN_IN"))
+  if (text.includes("CHATTERPLAY_USE_SOCIAL_SIGN_IN"))
     return new Error("This email signs in with Google or Apple. Use one of those buttons instead.");
   if (/UserNotConfirmed/i.test(text) || /not confirmed/i.test(text))
     return new Error("Confirm your email with the code we sent before signing in.");
@@ -128,7 +128,9 @@ export const localAuthHeaders: CallHeaders = async () => {
   const session = await fetchAuthSession();
   const token = session.tokens?.idToken?.toString();
   if (token !== undefined) return { authorization: `Bearer ${token}` };
-  return session.identityId === undefined ? {} : { "x-allplay-identity-id": session.identityId };
+  return session.identityId === undefined
+    ? {}
+    : { "x-chatterplay-identity-id": session.identityId };
 };
 
 const none: CallHeaders = () => Promise.resolve({});
@@ -304,7 +306,7 @@ export function createAmplifyAdminService(headers: CallHeaders = none): AdminSer
 /**
  * After a Google or Apple sign-in returns, the pre sign-up trigger may have
  * linked it to an existing user and refused this first attempt with
- * ALLPLAY_ACCOUNT_LINKED (authn-authz.md section 3.2). Retries the same
+ * CHATTERPLAY_ACCOUNT_LINKED (authn-authz.md section 3.2). Retries the same
  * provider once; returns true when it did.
  */
 export async function retryLinkedSignIn(
@@ -316,7 +318,7 @@ export async function retryLinkedSignIn(
   const description = new URLSearchParams(location.search).get("error_description") ?? "";
   const provider = storage.getItem(PENDING_PROVIDER_KEY);
   storage.removeItem(PENDING_PROVIDER_KEY);
-  if (!description.includes("ALLPLAY_ACCOUNT_LINKED")) return false;
+  if (!description.includes("CHATTERPLAY_ACCOUNT_LINKED")) return false;
   if (provider !== "GOOGLE" && provider !== "APPLE") return false;
   await redirect(provider);
   return true;

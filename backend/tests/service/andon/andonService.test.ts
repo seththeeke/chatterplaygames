@@ -19,10 +19,10 @@ const AT = new Date("2026-11-28T10:00:00.000Z");
 describe("andon service", () => {
   it("names the four Identity Pool roles of a stage", () => {
     expect(identityRoleNames("Prod")).toEqual([
-      "AllPlay-GuestRole-Prod",
-      "AllPlay-PlayerRole-Prod",
-      "AllPlay-PlayerPlusRole-Prod",
-      "AllPlay-AdminRole-Prod",
+      "ChatterPlay-GuestRole-Prod",
+      "ChatterPlay-PlayerRole-Prod",
+      "ChatterPlay-PlayerPlusRole-Prod",
+      "ChatterPlay-AdminRole-Prod",
     ]);
   });
 
@@ -40,14 +40,16 @@ describe("andon service", () => {
       pulledBy: null,
       changedAt: null,
     });
-    expect(await andon.set({ pulled: true, reason: "AllPlay-Polly", pulledBy: "BUDGET" })).toEqual({
+    expect(
+      await andon.set({ pulled: true, reason: "ChatterPlay-Polly", pulledBy: "BUDGET" }),
+    ).toEqual({
       pulled: true,
-      reason: "AllPlay-Polly",
+      reason: "ChatterPlay-Polly",
       pulledBy: "BUDGET",
       changedAt: AT.toISOString(),
     });
     expect(policies.policies.size).toBe(4);
-    expect(policies.policies.get(`AllPlay-GuestRole-Test/${ANDON_POLICY_NAME}`)).toEqual(
+    expect(policies.policies.get(`ChatterPlay-GuestRole-Test/${ANDON_POLICY_NAME}`)).toEqual(
       ANDON_DENY_POLICY,
     );
     const released = await andon.set({

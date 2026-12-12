@@ -23,7 +23,7 @@ describe("memory session service: winning", () => {
     const sessions = createMemorySessionService(store, () => 7);
     const { session } = await sessions.start(SPIDER);
     const stored = store.read<{ state: SpiderState }>(
-      "allplay.memory.session.spider-solitaire",
+      "chatterplay.memory.session.spider-solitaire",
       null as never,
     );
     const spades = Object.values(stored.state.cards).filter((card) => card.suit === "SPADES");
@@ -34,7 +34,7 @@ describe("memory session service: winning", () => {
     stored.state.zones["tableau.1"] = run.slice(0, 12).map((card) => card.id);
     stored.state.zones["tableau.2"] = [must(run[12]).id];
     stored.state.vars.completedRuns = 7;
-    store.write("allplay.memory.session.spider-solitaire", stored);
+    store.write("chatterplay.memory.session.spider-solitaire", stored);
     const won = await sessions.apply(session.sessionId, {
       actionId: "MOVE_UNIT|from=tableau.2|depth=1|to=tableau.1",
       expectedVersion: 0,

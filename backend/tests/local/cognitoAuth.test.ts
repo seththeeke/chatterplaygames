@@ -73,13 +73,13 @@ describe("cognito-test callers", () => {
     expect(
       await caller({
         authorization: "Bearer forged",
-        "x-allplay-identity-id": "us-east-1:0a1b-2c",
+        "x-chatterplay-identity-id": "us-east-1:0a1b-2c",
       }),
     ).toEqual({
       tier: "guest",
       id: "us-east-1:0a1b-2c",
     });
-    expect(await caller({ "x-allplay-identity-id": "not an id" })).toEqual({
+    expect(await caller({ "x-chatterplay-identity-id": "not an id" })).toEqual({
       tier: "guest",
       id: "local-guest",
     });
@@ -89,10 +89,10 @@ describe("cognito-test callers", () => {
   it("is the local-aws-auth preset's auth, and reports whether the Test pool is set", async () => {
     const logger = createLogger({ write: vi.fn() });
     const env = {
-      ALLPLAY_PRESET: "local-aws-auth",
-      ALLPLAY_LLM: "fake",
-      ALLPLAY_SPEECH_IN: "typed",
-      ALLPLAY_SPEECH_OUT: "recording",
+      CHATTERPLAY_PRESET: "local-aws-auth",
+      CHATTERPLAY_LLM: "fake",
+      CHATTERPLAY_SPEECH_IN: "typed",
+      CHATTERPLAY_SPEECH_OUT: "recording",
     };
     expect(resolveSettings(env).auth).toBe("cognito-test");
     const missing = await createLocalProviders(resolveSettings(env), env, { logger });
@@ -100,21 +100,21 @@ describe("cognito-test callers", () => {
       setting: "cognito-test",
       available: false,
     });
-    expect(await missing.callerOf({ "x-allplay-dev-caller": "admin:x" })).toEqual({
+    expect(await missing.callerOf({ "x-chatterplay-dev-caller": "admin:x" })).toEqual({
       tier: "admin",
       id: "x",
     });
     const set = {
       ...env,
-      ALLPLAY_AUTH_USER_POOL_ID: "us-east-1_pool",
-      ALLPLAY_AUTH_CLIENT_ID: "client",
+      CHATTERPLAY_AUTH_USER_POOL_ID: "us-east-1_pool",
+      CHATTERPLAY_AUTH_CLIENT_ID: "client",
     };
     const ready = await createLocalProviders(resolveSettings(set), set, { logger });
     expect((await ready.status())["auth"]).toMatchObject({
       available: true,
       detail: "Test User Pool us-east-1_pool.",
     });
-    expect(await ready.callerOf({ "x-allplay-dev-caller": "admin:x" })).toEqual({
+    expect(await ready.callerOf({ "x-chatterplay-dev-caller": "admin:x" })).toEqual({
       tier: "guest",
       id: "local-guest",
     });
@@ -127,7 +127,7 @@ describe("cognito-test callers", () => {
       id: "s",
     });
     const mock = await createLocalProviders(
-      resolveSettings({ ALLPLAY_PRESET: "continuous-integration" }),
+      resolveSettings({ CHATTERPLAY_PRESET: "continuous-integration" }),
       {},
       { logger },
     );

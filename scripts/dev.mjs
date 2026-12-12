@@ -1,6 +1,6 @@
 /*
  * `npm run dev` at the repository root (local-development.md section 5): stops
- * any All Play local processes still running, then starts the backend local
+ * any Chatter Play Games local processes still running, then starts the backend local
  * server and the web app's Vite from scratch, with prefixed output. Ctrl-C
  * stops both. `npm run dev -- --dry-run` only lists what would be stopped.
  */
@@ -14,15 +14,15 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 /** The local server, Vite dev server and Vite preview ports. */
 export const PORTS = [4000, 5173, 4173];
 
-/** Command lines that are All Play local processes, when they also run inside `root`. */
+/** Command lines that are Chatter Play Games local processes, when they also run inside `root`. */
 const LOCAL_COMMAND = /(src\/local\/start\.ts|dev:server|kokoro\/worker\.py|\bvite\b)/;
 
 /**
  * Picks the processes to stop from `ps -axo pid=,command=` output: local
  * server and Vite processes whose command line names this checkout, plus
- * anything listening on an All Play port whose working directory is inside it.
+ * anything listening on a Chatter Play Games port whose working directory is inside it.
  */
-export function selectAllPlayProcesses({ psLines, root, portPids = [], cwdOf = () => null, self }) {
+export function selectChatterPlayProcesses({ psLines, root, portPids = [], cwdOf = () => null, self }) {
   const inRepo = (path) => path === root || path.startsWith(`${root}/`);
   const chosen = new Set();
   for (const line of psLines) {
@@ -55,7 +55,7 @@ function findRunning() {
     const line = run("lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"]).split("\n").find((l) => l.startsWith("n"));
     return line === undefined ? null : line.slice(1);
   };
-  return selectAllPlayProcesses({
+  return selectChatterPlayProcesses({
     psLines: run("ps", ["-axo", "pid=,command="]).split("\n"),
     root: ROOT,
     portPids,
@@ -97,7 +97,7 @@ export function serverEnv(argv, env) {
   const preset = at === -1 ? undefined : argv[at + 1];
   if (preset === undefined) return { ...env };
   const usesAws = preset === "local-aws" || preset === "local-aws-auth";
-  return { ...env, ALLPLAY_PRESET: preset, ...(usesAws ? { AWS_PROFILE: PROFILE } : {}) };
+  return { ...env, CHATTERPLAY_PRESET: preset, ...(usesAws ? { AWS_PROFILE: PROFILE } : {}) };
 }
 
 /** The project's only AWS profile (CLAUDE.md section 4). */
@@ -122,9 +122,9 @@ export function cognitoTestSetup(testConfig) {
       ...(testConfig.accessMode === undefined ? {} : { accessMode: testConfig.accessMode }),
     },
     env: {
-      ALLPLAY_AUTH_REGION: testConfig.region,
-      ALLPLAY_AUTH_USER_POOL_ID: testConfig.userPoolId,
-      ALLPLAY_AUTH_CLIENT_ID: testConfig.userPoolClientId,
+      CHATTERPLAY_AUTH_REGION: testConfig.region,
+      CHATTERPLAY_AUTH_USER_POOL_ID: testConfig.userPoolId,
+      CHATTERPLAY_AUTH_CLIENT_ID: testConfig.userPoolClientId,
     },
   };
 }
@@ -168,12 +168,12 @@ async function main() {
     return;
   }
   if (running.length > 0) {
-    process.stdout.write(`Stopping All Play processes: ${running.join(", ")}\n`);
+    process.stdout.write(`Stopping Chatter Play Games processes: ${running.join(", ")}\n`);
     await stop(running);
   }
   let env = serverEnv(process.argv, process.env);
   rmSync(LOCAL_CONFIG, { force: true });
-  if (env.ALLPLAY_PRESET === "local-aws-auth") {
+  if (env.CHATTERPLAY_PRESET === "local-aws-auth") {
     const setup = cognitoTestSetup(await fetchTestConfig());
     writeFileSync(LOCAL_CONFIG, `${JSON.stringify(setup.webOverride, null, 2)}\n`);
     env = { ...env, ...setup.env };
@@ -184,7 +184,7 @@ async function main() {
     start("web", join(ROOT, "web-app"), ["run", "dev", "--", "--force"], env),
   ];
   process.stdout.write(
-    `All Play local stack (${env.ALLPLAY_PRESET ?? "local"}): web http://localhost:5173, API http://localhost:4000\n`,
+    `Chatter Play Games local stack (${env.CHATTERPLAY_PRESET ?? "local"}): web http://localhost:5173, API http://localhost:4000\n`,
   );
   let stopping = false;
   const shutdown = (code) => {

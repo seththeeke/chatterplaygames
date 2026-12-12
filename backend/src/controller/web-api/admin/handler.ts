@@ -7,7 +7,7 @@ import { createDeployedInvitationService } from "../../../service/admin/invitati
 import { createDeployedGameLimitAdminService } from "../../../service/admin/gameLimitAdminService";
 import { createAdminHandler } from "./adminController";
 
-/** Entry point of the `AllPlay-AdminApi-<Stage>` Lambda. */
+/** Entry point of the `ChatterPlay-AdminApi-<Stage>` Lambda. */
 export const handler = createAdminHandler({
   deployments: createDeployedDeploymentService(),
   accounts: createDeployedAccountAdminService(),

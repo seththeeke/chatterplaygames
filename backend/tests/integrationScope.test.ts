@@ -9,7 +9,7 @@ describe("integration test scope", () => {
   });
 
   it("names each run after its CodeBuild build, or randomly", () => {
-    expect(runId({ CODEBUILD_BUILD_ID: "AllPlay-Verify:1234-abcd" })).toBe("itest-1234-abcd");
+    expect(runId({ CODEBUILD_BUILD_ID: "ChatterPlay-Verify:1234-abcd" })).toBe("itest-1234-abcd");
     expect(runId({})).toMatch(/^itest-[0-9a-f]{12}$/);
   });
 });

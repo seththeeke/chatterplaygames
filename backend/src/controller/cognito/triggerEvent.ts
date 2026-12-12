@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { providersOf } from "../../service/player/identityService";
 
-/** The fields of a Cognito sign-up or sign-in trigger event the All Play triggers read. */
+/** The fields of a Cognito sign-up or sign-in trigger event the Chatter Play Games triggers read. */
 export const TriggerEventSchema = z.looseObject({
   triggerSource: z.string(),
   userPoolId: z.string().min(1),
@@ -13,7 +13,7 @@ export const TriggerEventSchema = z.looseObject({
 });
 export type TriggerEvent = z.infer<typeof TriggerEventSchema>;
 
-/** Cognito's names for the federated providers All Play links (authn-authz.md section 3.1). */
+/** Cognito's names for the federated providers Chatter Play Games links (authn-authz.md section 3.1). */
 const LINKABLE: Readonly<Record<string, string>> = {
   google: "Google",
   signinwithapple: "SignInWithApple",
@@ -39,5 +39,5 @@ export function federatedIdentity(
 }
 
 /** Stable tokens Cognito echoes inside the error a client receives, so clients can show tailored copy. */
-export const USE_SOCIAL_SIGN_IN = "ALLPLAY_USE_SOCIAL_SIGN_IN";
-export const ACCOUNT_LINKED = "ALLPLAY_ACCOUNT_LINKED";
+export const USE_SOCIAL_SIGN_IN = "CHATTERPLAY_USE_SOCIAL_SIGN_IN";
+export const ACCOUNT_LINKED = "CHATTERPLAY_ACCOUNT_LINKED";

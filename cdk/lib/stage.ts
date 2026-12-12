@@ -1,7 +1,7 @@
 import { Stage, Tags, type Stack, type StageProps } from "aws-cdk-lib";
 import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 import type { Construct } from "constructs";
-import { PROJECT_NAME, resourceName, stackName, type StageName } from "./config";
+import { PROJECT_NAME, resourceName, stackName, tableName, type StageName } from "./config";
 
 /**
  * A permission the stage's verification step needs, built in the pipeline's
@@ -9,19 +9,19 @@ import { PROJECT_NAME, resourceName, stackName, type StageName } from "./config"
  * stacks cannot cross the stage boundary.
  */
 export type VerifyGrant = (pipeline: Stack) => PolicyStatement;
-import { AllPlayAppStack } from "./stacks/AllPlayAppStack";
-import { AllPlayStatefulStack } from "./stacks/AllPlayStatefulStack";
+import { ChatterPlayAppStack } from "./stacks/ChatterPlayAppStack";
+import { ChatterPlayStatefulStack } from "./stacks/ChatterPlayStatefulStack";
 
-export interface AllPlayStageProps extends StageProps {
+export interface ChatterPlayStageProps extends StageProps {
   stageName: StageName;
   /** Directory holding the web app's production build. */
   webAssetPath: string;
 }
 
-/** One deployment of All Play: the stateful stack and the app stack (cdk-stacks.md section 2). */
-export class AllPlayStage extends Stage {
-  readonly stateful: AllPlayStatefulStack;
-  readonly app: AllPlayAppStack;
+/** One deployment of Chatter Play Games: the stateful stack and the app stack (cdk-stacks.md section 2). */
+export class ChatterPlayStage extends Stage {
+  readonly stateful: ChatterPlayStatefulStack;
+  readonly app: ChatterPlayAppStack;
   /**
    * Permissions the stage's verification step needs (cdk-stacks.md section 7),
    * added by the constructs that integration tests exercise, such as a table
@@ -29,17 +29,17 @@ export class AllPlayStage extends Stage {
    */
   readonly verifyGrants: VerifyGrant[] = [];
 
-  constructor(scope: Construct, id: string, props: AllPlayStageProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayStageProps) {
     super(scope, id, props);
     const stage = props.stageName;
     /* explicitStackTags (cdk.json) applies stack tags only when passed to the stack itself. */
     const tags = { Project: PROJECT_NAME, Stage: stage };
-    this.stateful = new AllPlayStatefulStack(this, "Stateful", {
+    this.stateful = new ChatterPlayStatefulStack(this, "Stateful", {
       stackName: stackName("Stateful", stage),
       stage,
       tags,
     });
-    this.app = new AllPlayAppStack(this, "App", {
+    this.app = new ChatterPlayAppStack(this, "App", {
       stackName: stackName("App", stage),
       stage,
       tags,
@@ -50,17 +50,17 @@ export class AllPlayStage extends Stage {
     if (stage === "Test") {
       /* Each table with the indexes its tests query, named so the grant has no wildcard. */
       const tables: [string, string[]][] = [
-        [resourceName("Players", stage), ["ByEmail"]],
-        [resourceName("Preferences", stage), []],
-        [resourceName("MergeTokens", stage), []],
-        [resourceName("GameSessions", stage), []],
-        [resourceName("SeatAssignments", stage), ["ByPlayerGame"]],
-        [resourceName("PlayerStats", stage), []],
-        [resourceName("RateLimits", stage), []],
-        [resourceName("MetricRollups", stage), []],
-        [resourceName("ConversationMessages", stage), []],
+        [tableName("Players", stage), ["ByEmail"]],
+        [tableName("Preferences", stage), []],
+        [tableName("MergeTokens", stage), []],
+        [tableName("GameSessions", stage), []],
+        [tableName("SeatAssignments", stage), ["ByPlayerGame"]],
+        [tableName("PlayerStats", stage), []],
+        [tableName("RateLimits", stage), []],
+        [tableName("MetricRollups", stage), []],
+        [tableName("ConversationMessages", stage), []],
       ];
-      /* The Test-only role that manages integration test accounts (AllPlayStatefulStack). */
+      /* The Test-only role that manages integration test accounts (ChatterPlayStatefulStack). */
       this.verifyGrants.push(
         (pipeline) =>
           new PolicyStatement({
@@ -104,7 +104,7 @@ export class AllPlayStage extends Stage {
         const players = pipeline.formatArn({
           service: "dynamodb",
           resource: "table",
-          resourceName: resourceName("Players", stage),
+          resourceName: tableName("Players", stage),
         });
         return new PolicyStatement({
           actions: ["dynamodb:Scan"],

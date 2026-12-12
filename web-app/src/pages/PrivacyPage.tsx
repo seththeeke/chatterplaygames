@@ -2,19 +2,19 @@ import { PageHeading } from "../components/PageHeading";
 
 const SECTIONS: [string, string[]][] = [
   [
-    "What All Play keeps",
+    "What Chatter Play Games keeps",
     [
       "Your games: the moves, scores and statistics of the games you play.",
       "Your settings, such as text size, colors and voice replies.",
       "If you make an account: your email address, your name if you share it, and how you sign in (email, Google or Apple).",
-      "Each voice command as text, with what All Play did with it, for 30 days, so we can make understanding better.",
+      "Each voice command as text, with what Chatter Play Games did with it, for 30 days, so we can make understanding better.",
     ],
   ],
   [
-    "What All Play does not keep",
+    "What Chatter Play Games does not keep",
     [
       "Recordings of your voice. Speech is turned into text as you speak and the sound is never stored.",
-      "Anything for advertising. All Play shows no ads and shares nothing with advertisers.",
+      "Anything for advertising. Chatter Play Games shows no ads and shares nothing with advertisers.",
     ],
   ],
   [
@@ -26,7 +26,7 @@ const SECTIONS: [string, string[]][] = [
   [
     "Deleting your account",
     [
-      "Open Account and choose Delete account. Your account, games, settings and statistics are deleted right away. If you signed in with Apple, All Play is also removed from your Apple ID.",
+      "Open Account and choose Delete account. Your account, games, settings and statistics are deleted right away. If you signed in with Apple, Chatter Play Games is also removed from your Apple ID.",
     ],
   ],
 ];
@@ -35,7 +35,10 @@ const SECTIONS: [string, string[]][] = [
 export function PrivacyPage(): React.JSX.Element {
   return (
     <main className="flex max-w-3xl flex-col gap-8">
-      <PageHeading title="Privacy" lead="What All Play keeps about you, and how to remove it." />
+      <PageHeading
+        title="Privacy"
+        lead="What Chatter Play Games keeps about you, and how to remove it."
+      />
       {SECTIONS.map(([heading, items]) => (
         <section key={heading} className="flex flex-col gap-3">
           <h2 className="text-3xl font-bold">{heading}</h2>

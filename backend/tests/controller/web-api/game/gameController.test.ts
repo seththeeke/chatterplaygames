@@ -220,11 +220,11 @@ describe("route tiers", () => {
         },
       },
     });
-    const guest = await handler(as(["unauthenticated"], "AllPlay-GuestRole-Test"));
+    const guest = await handler(as(["unauthenticated"], "ChatterPlay-GuestRole-Test"));
     expect(guest.statusCode).toBe(403);
     expect(JSON.parse(guest.body)).toEqual({ code: "FORBIDDEN", message: "Sign in to do that." });
     const player = await handler(
-      as(["authenticated", "x:CognitoSignIn:sub-1"], "AllPlay-PlayerRole-Test"),
+      as(["authenticated", "x:CognitoSignIn:sub-1"], "ChatterPlay-PlayerRole-Test"),
     );
     expect(player.statusCode).toBe(200);
     const admins = createRouter(
@@ -234,7 +234,7 @@ describe("route tiers", () => {
       "pool",
     );
     const denied = await admins({
-      ...as(["authenticated", "x:CognitoSignIn:sub-1"], "AllPlay-PlayerRole-Test"),
+      ...as(["authenticated", "x:CognitoSignIn:sub-1"], "ChatterPlay-PlayerRole-Test"),
       routeKey: "GET /v1/admin",
     });
     expect(JSON.parse(denied.body)).toEqual({

@@ -19,7 +19,7 @@ describe("memory stats", () => {
   it("starts empty and ignores corrupt data", () => {
     const store = createMemoryStore(null);
     expect(readStats(store)).toEqual({ stats: [] });
-    store.write("allplay.memory.stats", { stats: [{ gameId: 1 }] });
+    store.write("chatterplay.memory.stats", { stats: [{ gameId: 1 }] });
     expect(readStats(store)).toEqual({ stats: [] });
   });
 

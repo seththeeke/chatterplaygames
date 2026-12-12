@@ -14,16 +14,16 @@ export interface PreSignUpDeps {
   accessMode?: "OPEN" | "INVITE_ONLY";
 }
 
-/** Refuses a sign-up in an invite-only stage; clients show "All Play Test is invite only." */
-export const INVITE_ONLY = "ALLPLAY_INVITE_ONLY";
+/** Refuses a sign-up in an invite-only stage; clients show "Chatter Play Games Test is invite only." */
+export const INVITE_ONLY = "CHATTERPLAY_INVITE_ONLY";
 
 /**
  * Pre sign-up trigger (authn-authz.md section 3.2). A Google or Apple sign-up
  * whose verified email has a user is linked to it, then refused with
- * ALLPLAY_ACCOUNT_LINKED, because Cognito would still create a separate user
+ * CHATTERPLAY_ACCOUNT_LINKED, because Cognito would still create a separate user
  * for this first sign-in; the client retries and reaches the linked user. A
  * failed link is logged and sign-up continues. A password sign-up for a taken
- * email is refused with ALLPLAY_USE_SOCIAL_SIGN_IN.
+ * email is refused with CHATTERPLAY_USE_SOCIAL_SIGN_IN.
  */
 export function createPreSignUpHandler(deps: PreSignUpDeps): (event: unknown) => Promise<unknown> {
   return async (raw) => {

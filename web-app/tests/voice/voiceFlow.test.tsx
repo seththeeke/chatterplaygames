@@ -119,7 +119,7 @@ describe("voice turns in a game", () => {
 describe("voice application actions", () => {
   it("offers no voice outside a game, and Space does nothing there", async () => {
     renderApp("/", seeded());
-    await screen.findByRole("heading", { level: 1, name: "All Play" });
+    await screen.findByRole("heading", { level: 1, name: "Chatter Play Games" });
     expect(screen.queryByRole("region", { name: "Voice control" })).not.toBeInTheDocument();
     fireEvent.keyDown(document.body, { key: " " });
     expect(screen.queryByLabelText("Listening. Say what you want to do:")).not.toBeInTheDocument();
@@ -159,7 +159,9 @@ describe("voice application actions", () => {
   it("goes home from a game, where voice ends", async () => {
     const { user } = await open();
     await say(user, "go home");
-    expect(await screen.findByRole("heading", { level: 1, name: "All Play" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Chatter Play Games" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Voice control" })).not.toBeInTheDocument();
   });
 

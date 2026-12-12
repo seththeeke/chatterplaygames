@@ -181,7 +181,7 @@ Both routes are appended to the decisions bundle with IAM authorization and the 
 
 ## 9. Infrastructure
 
-1. `AllPlayStatefulStack` adds the table with the standard `AllPlayTable` settings and `ttl`.
+1. `ChatterPlayStatefulStack` adds the table with the standard `ChatterPlayTable` settings and `ttl`.
 2. `DecisionApi` gets `Query`, `PutItem`, `UpdateItem` on the table and the `CONVERSATION_MESSAGES_TABLE` variable.
 3. `PlayerApi` gets `Query` and `BatchWriteItem` on the table and the same variable for account deletion. A merge leaves messages untouched, so `AdminApi` needs no access.
 4. Test's verification role gets access to the table for the DAO contract tests.

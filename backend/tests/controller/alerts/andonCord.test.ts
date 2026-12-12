@@ -10,7 +10,7 @@ import {
 } from "../../../src/service/andon/andonService";
 
 const MESSAGE =
-  "AWS Budget Notification November 28, 2026\nAWS Account 000000000000\n\nDear AWS Customer,\n\nBudget Name: AllPlay-Transcribe\nBudget Type: Cost\n";
+  "AWS Budget Notification November 28, 2026\nAWS Account 000000000000\n\nDear AWS Customer,\n\nBudget Name: ChatterPlay-Transcribe\nBudget Type: Cost\n";
 
 const sns = (message: string) => ({ Records: [{ Sns: { Message: message, Subject: "Budget" } }] });
 
@@ -31,7 +31,7 @@ function stage(name: string) {
 
 describe("andon cord handler", () => {
   it("reads the budget name from the notification", () => {
-    expect(budgetName(MESSAGE)).toBe("AllPlay-Transcribe");
+    expect(budgetName(MESSAGE)).toBe("ChatterPlay-Transcribe");
     expect(budgetName("something else")).toBe("AWS Budgets");
   });
 
@@ -45,7 +45,7 @@ describe("andon cord handler", () => {
     for (const { flags } of [test, prod]) {
       expect(await flags.get("ANDON")).toMatchObject({
         isAndonCordPulled: true,
-        reason: "AllPlay-Transcribe",
+        reason: "ChatterPlay-Transcribe",
         pulledBy: "BUDGET",
       });
     }

@@ -9,7 +9,7 @@ import {
 import { createDeployedAndonGate } from "../../../service/andon/andonService";
 import { createPlayersHandler } from "./playersController";
 
-/** Entry point of the `AllPlay-PlayerApi-<Stage>` Lambda. */
+/** Entry point of the `ChatterPlay-PlayerApi-<Stage>` Lambda. */
 const players = createDeployedPlayerService();
 const playersLogger = logger.child({ bundle: "players" });
 const andon = createDeployedAndonGate(playersLogger);

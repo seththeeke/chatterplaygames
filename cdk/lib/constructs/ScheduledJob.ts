@@ -6,7 +6,7 @@ import { Queue, QueueEncryption } from "aws-cdk-lib/aws-sqs";
 import { Construct } from "constructs";
 import { resourceName, type StageName } from "../config";
 import { acknowledgeGenerated } from "../nag";
-import type { AllPlayFunction } from "./AllPlayFunction";
+import type { ChatterPlayFunction } from "./ChatterPlayFunction";
 
 export interface ScheduledJobProps {
   stage: StageName;
@@ -14,7 +14,7 @@ export interface ScheduledJobProps {
   name: string;
   /** A cron expression in UTC, for example `cron(15 0 * * ? *)`. */
   cron: string;
-  target: AllPlayFunction;
+  target: ChatterPlayFunction;
 }
 
 /**

@@ -22,7 +22,9 @@ for (const phone of PHONES) {
 
     test("the home page fits the screen with no accessibility violations", async ({ page }) => {
       await open(page, "/");
-      await expect(page.getByRole("heading", { level: 1, name: "All Play" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Chatter Play Games" }),
+      ).toBeVisible();
       expect(await overflowing(page)).toEqual([]);
       expect((await axe(page)).violations).toEqual([]);
     });

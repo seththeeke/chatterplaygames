@@ -13,7 +13,7 @@ import type { SessionService } from "../types";
 import type { MemoryStore } from "./memoryStore";
 import { recordResult } from "./memoryStats";
 
-const KEY = "allplay.memory.session.spider-solitaire";
+const KEY = "chatterplay.memory.session.spider-solitaire";
 const SPIDER = "spider-solitaire";
 
 function fail(

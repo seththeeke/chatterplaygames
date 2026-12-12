@@ -1,7 +1,7 @@
 import { StatsResponseSchema, type StatsEntry, type StatsResponse } from "../../models/api";
 import type { MemoryStore } from "./memoryStore";
 
-const KEY = "allplay.memory.stats";
+const KEY = "chatterplay.memory.stats";
 
 export interface GameResult {
   gameId: string;

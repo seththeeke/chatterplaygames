@@ -1,6 +1,6 @@
 import type { PlayerMe } from "../../models/api";
 
-export const DEV_CALLER_HEADER = "x-allplay-dev-caller";
+export const DEV_CALLER_HEADER = "x-chatterplay-dev-caller";
 
 /**
  * The local server's development caller for the player signed in through the

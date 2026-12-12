@@ -15,7 +15,7 @@ import {
 } from "aws-cdk-lib/aws-cognito";
 import { Construct } from "constructs";
 import { isProd, resourceName, STAGE_SETTINGS, type StageName } from "../config";
-import { AllPlayFunction } from "./AllPlayFunction";
+import { ChatterPlayFunction } from "./ChatterPlayFunction";
 
 /** User Pool groups and their precedence (authn-authz.md section 3); lower wins. */
 export const USER_GROUPS = [
@@ -24,7 +24,7 @@ export const USER_GROUPS = [
   ["PLAYER", 10],
 ] as const;
 
-export interface AllPlayUserPoolProps {
+export interface ChatterPlayUserPoolProps {
   stage: StageName;
   /** Fixed random suffix of the managed login domain, from CDK context, so URLs never carry the account id. */
   domainSuffix: string;
@@ -44,26 +44,26 @@ export interface AppClientProps {
  * message trigger. Retained on deletion, with deletion protection in Prod.
  * App clients are added by the app stack, which knows the web origin.
  */
-export class AllPlayUserPool extends Construct {
+export class ChatterPlayUserPool extends Construct {
   readonly userPool: UserPool;
   readonly domain: UserPoolDomain;
-  readonly customMessage: AllPlayFunction;
-  readonly preSignUp: AllPlayFunction;
-  readonly postConfirmation: AllPlayFunction;
-  readonly postAuthentication: AllPlayFunction;
+  readonly customMessage: ChatterPlayFunction;
+  readonly preSignUp: ChatterPlayFunction;
+  readonly postConfirmation: ChatterPlayFunction;
+  readonly postAuthentication: ChatterPlayFunction;
 
-  constructor(scope: Construct, id: string, props: AllPlayUserPoolProps) {
+  constructor(scope: Construct, id: string, props: ChatterPlayUserPoolProps) {
     super(scope, id);
     const prod = isProd(props.stage);
-    this.customMessage = new AllPlayFunction(this, "CustomMessage", {
+    this.customMessage = new ChatterPlayFunction(this, "CustomMessage", {
       stage: props.stage,
       name: "CognitoCustomMessage",
       entry: "controller/cognito/customMessageHandler.ts",
       memorySize: 256,
       timeout: Duration.seconds(5),
     });
-    const trigger = (id: string, name: string, handler: string): AllPlayFunction =>
-      new AllPlayFunction(this, id, {
+    const trigger = (id: string, name: string, handler: string): ChatterPlayFunction =>
+      new ChatterPlayFunction(this, id, {
         stage: props.stage,
         name,
         entry: "controller/cognito/accountTriggerHandlers.ts",
@@ -160,7 +160,7 @@ export class AllPlayUserPool extends Construct {
     });
     this.postConfirmation.function.addToRolePolicy(playerTable);
     this.postAuthentication.function.addToRolePolicy(playerTable);
-    const pool = (id: string, fn: AllPlayFunction, actions: string[]) =>
+    const pool = (id: string, fn: ChatterPlayFunction, actions: string[]) =>
       fn.function.role?.attachInlinePolicy(
         new Policy(this, id, {
           statements: [new PolicyStatement({ actions, resources: [this.userPool.userPoolArn] })],

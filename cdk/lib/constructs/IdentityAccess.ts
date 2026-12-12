@@ -53,7 +53,7 @@ export class IdentityAccess extends Construct {
     super(scope, id);
     const stack = Stack.of(this);
     this.identityPool = new CfnIdentityPool(this, "Pool", {
-      identityPoolName: `AllPlay_Identities_${props.stage}`,
+      identityPoolName: `ChatterPlay_Identities_${props.stage}`,
       /* An invite-only stage has no guests (productionalization.md section 3). */
       allowUnauthenticatedIdentities: STAGE_SETTINGS[props.stage].accessMode === "OPEN",
       allowClassicFlow: false,
@@ -73,7 +73,7 @@ export class IdentityAccess extends Construct {
     const role = (tier: Tier): Role => {
       const created = new Role(this, ROLE_NAMES[tier], {
         roleName: resourceName(ROLE_NAMES[tier], props.stage),
-        description: `All Play ${tier} callers (authn-authz.md section 4)`,
+        description: `Chatter Play Games ${tier} callers (authn-authz.md section 4)`,
         assumedBy: new FederatedPrincipal(
           "cognito-identity.amazonaws.com",
           {

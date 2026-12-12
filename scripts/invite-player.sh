@@ -18,9 +18,9 @@ fi
 
 REGION="us-east-1"
 POOL_ID=$(aws cognito-idp list-user-pools --max-results 60 --profile allplays --region "$REGION" \
-  --query "UserPools[?Name=='AllPlay-Users-${STAGE}'].Id | [0]" --output text)
+  --query "UserPools[?Name=='ChatterPlay-Users-${STAGE}'].Id | [0]" --output text)
 if [[ -z "$POOL_ID" || "$POOL_ID" == "None" ]]; then
-  echo "invite-player: no AllPlay-Users-${STAGE} user pool." >&2
+  echo "invite-player: no ChatterPlay-Users-${STAGE} user pool." >&2
   exit 1
 fi
 

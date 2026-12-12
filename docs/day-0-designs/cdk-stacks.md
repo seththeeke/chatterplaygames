@@ -9,15 +9,31 @@ Related specs: `data-model.md`, `game-engine.md`, `action-decision.md`, `authn-a
 ## 1. Principles
 
 1. All infrastructure is TypeScript CDK in `cdk/`. Nothing is created by hand except the items listed in Section 10.
-2. One AWS account, region `us-east-1`. Test and Prod are two deployments of the same stage class, and every named resource carries the stage suffix: `AllPlay-<Name>-<Stage>`.
+2. One AWS account, region `us-east-1`. Test and Prod are two deployments of the same stage class, and every named resource carries the stage suffix: `ChatterPlay-<Name>-<Stage>`, except the retained names in Section 1.1.
 3. Serverless only. No resource has an hourly charge: no NAT gateways, VPCs, provisioned concurrency, provisioned DynamoDB capacity, or always-on compute.
-4. Every resource type is wrapped in an All Play construct that applies project defaults, and stacks instantiate those constructs rather than raw CDK classes.
+4. Every resource type is wrapped in a Chatter Play Games construct that applies project defaults, and stacks instantiate those constructs rather than raw CDK classes.
+
+### 1.1 Retained Names
+
+The product was named All Play until 2026-12-12. Every resource that holds no data carries the `ChatterPlay` name. CloudFormation renames the resources below only by replacing them, so they keep the first name (`RETAINED_PREFIX` in `cdk/lib/config.ts`):
+
+| Resource | Retained name | Why |
+|---|---|---|
+| DynamoDB tables | `AllPlay-<Entity>-<Stage>` | A new name is a new, empty table |
+| Stage stacks | `AllPlayStateful-<Stage>`, `AllPlayApp-<Stage>` | A new stack name creates every resource again. The app stack owns the Identity Pool (guest identities) and the app clients (signed-in sessions) |
+| Federation and integration secrets | `allplay/<stage>/federation`, `allplay/test/integration` | A new name is a new secret, and the app stack imports the old one's ARN |
+| Managed login domain | `allplay-<stage>-<suffix>` | A User Pool holds one prefix domain, so CloudFormation cannot create the new one before it deletes the old one |
+| GitHub connection | `AllPlay-GitHub` | A connection cannot be renamed, and a new one is authorized by hand |
+| GitHub repository | `seththeeke/allplay` | Renamed on GitHub by the owner, together with `REPOSITORY` in the pipeline stack |
+| Local AWS profile | `allplays` | A setting of the developer's machine, enforced by the profile guard |
+
+User Pools, Identity Pools and the HTTP APIs are renamed in place and keep their ids.
 
 ## 2. Stacks
 
 | Stack | Instances | Contents |
 |---|---|---|
-| `AllPlayPipeline` | One | CodePipeline, CodeBuild projects, GitHub connection reference, daily schedule, budgets, alert topic, andon topic and `AllPlay-AndonCord` (`productionalization.md` Section 4) |
+| `ChatterPlayPipeline` | One | CodePipeline, CodeBuild projects, GitHub connection reference, daily schedule, budgets, alert topic, andon topic and `ChatterPlay-AndonCord` (`productionalization.md` Section 4) |
 | `AllPlayStateful-<Stage>` | Test, Prod | DynamoDB tables, the federation secret, Cognito User Pool (groups, domain, identity providers, triggers) |
 | `AllPlayApp-<Stage>` | Test, Prod | HTTP API and its Lambdas, the User Pool app clients and the Identity Pool with its four roles (the web client's URLs name this stack's CloudFront origin, so they cannot live in the stateful stack without a dependency cycle; the Identity Pool is retained on deletion so guest identities survive), metrics rollup job and schedule, web hosting (S3, CloudFront), stage `config.json`, Transcribe vocabulary, IAM route policies attached to the Identity Pool roles, alarms |
 
@@ -31,37 +47,37 @@ Cognito trigger Lambdas live in the stateful stack because the User Pool referen
 
 | Construct | Defaults it applies |
 |---|---|
-| `AllPlayTable` | On-demand billing, stage-suffixed name, `RemovalPolicy.RETAIN`, PITR and deletion protection in Prod, optional TTL attribute, GSIs from props |
-| `AllPlayFunction` | `NodejsFunction`, Node.js 22.x, arm64, esbuild minify with source maps, explicit log group with 14 day retention, stage-suffixed name, structured JSON logging, `STAGE` env var, no X-Ray |
-| `AllPlayApi` | HTTP API, `AWS_IAM` on every route, CORS for the stage's web origins, JSON access logs (14 days), default route throttling 20 requests per second with burst 40 |
+| `ChatterPlayTable` | On-demand billing, stage-suffixed name, `RemovalPolicy.RETAIN`, PITR and deletion protection in Prod, optional TTL attribute, GSIs from props |
+| `ChatterPlayFunction` | `NodejsFunction`, Node.js 22.x, arm64, esbuild minify with source maps, explicit log group with 14 day retention, stage-suffixed name, structured JSON logging, `STAGE` env var, no X-Ray |
+| `ChatterPlayApi` | HTTP API, `AWS_IAM` on every route, CORS for the stage's web origins, JSON access logs (14 days), default route throttling 20 requests per second with burst 40 |
 | `ApiBundle` | One Lambda per bundle with its routes built from the bundle's route list file (Section 5) |
 | `UserPool`, `IdentityPool` | Per `authn-authz.md` Sections 3 and 4 |
 | `WebHosting` | Private S3 bucket, CloudFront with origin access control, SPA routing function, security headers, `config.json` deployment |
 | `TranscribeVocabulary` | Custom resource that creates, updates and deletes the stage's Transcribe custom vocabulary |
-| `ScheduledJob` | EventBridge Scheduler schedule targeting an `AllPlayFunction` with retries and a dead-letter queue |
-| `AllPlayAlarm` | CloudWatch alarm wired to the alert topic |
+| `ScheduledJob` | EventBridge Scheduler schedule targeting an `ChatterPlayFunction` with retries and a dead-letter queue |
+| `ChatterPlayAlarm` | CloudWatch alarm wired to the alert topic |
 
 ## 4. Lambdas
 
 | Lambda | Trigger | Memory (MB) | Timeout |
 |---|---|---|---|
-| `AllPlay-GameApi-<Stage>` | API: `/v1/games*`, `/v1/sessions*` | 1024 | 10 s |
-| `AllPlay-DecisionApi-<Stage>` | API: `/v1/decisions*`; its log group keeps 30 days, because it holds the turn log (`action-decision.md` Section 9.1) | 1024 | 10 s |
-| `AllPlay-PlayerApi-<Stage>` | API: `/v1/players*` | 512 | 10 s |
-| `AllPlay-AdminApi-<Stage>` | API: `/v1/admin*` | 512 | 10 s |
-| `AllPlay-HealthApi-<Stage>` | API: `GET /v1/health` | 256 | 5 s |
-| `AllPlay-MetricsRollup-<Stage>` | Scheduler, daily 00:15 UTC | 512 | 5 min |
-| `AllPlay-CognitoPreSignUp-<Stage>` | User Pool | 256 | 5 s |
-| `AllPlay-CognitoPostConfirmation-<Stage>` | User Pool | 256 | 5 s |
-| `AllPlay-CognitoPostAuthentication-<Stage>` | User Pool | 256 | 5 s |
-| `AllPlay-CognitoCustomMessage-<Stage>` | User Pool | 256 | 5 s |
-| `AllPlay-AndonCord` (one, in `AllPlayPipeline`) | SNS topic `AllPlay-Andon` | 256 | 30 s |
+| `ChatterPlay-GameApi-<Stage>` | API: `/v1/games*`, `/v1/sessions*` | 1024 | 10 s |
+| `ChatterPlay-DecisionApi-<Stage>` | API: `/v1/decisions*`; its log group keeps 30 days, because it holds the turn log (`action-decision.md` Section 9.1) | 1024 | 10 s |
+| `ChatterPlay-PlayerApi-<Stage>` | API: `/v1/players*` | 512 | 10 s |
+| `ChatterPlay-AdminApi-<Stage>` | API: `/v1/admin*` | 512 | 10 s |
+| `ChatterPlay-HealthApi-<Stage>` | API: `GET /v1/health` | 256 | 5 s |
+| `ChatterPlay-MetricsRollup-<Stage>` | Scheduler, daily 00:15 UTC | 512 | 5 min |
+| `ChatterPlay-CognitoPreSignUp-<Stage>` | User Pool | 256 | 5 s |
+| `ChatterPlay-CognitoPostConfirmation-<Stage>` | User Pool | 256 | 5 s |
+| `ChatterPlay-CognitoPostAuthentication-<Stage>` | User Pool | 256 | 5 s |
+| `ChatterPlay-CognitoCustomMessage-<Stage>` | User Pool | 256 | 5 s |
+| `ChatterPlay-AndonCord` (one, in `ChatterPlayPipeline`) | SNS topic `ChatterPlay-Andon` | 256 | 30 s |
 
 Each Lambda role is granted only the specific table ARNs (and index ARNs), Bedrock model ARNs, and API calls its bundle uses. A new route on an existing bundle adds a route and a controller, never a Lambda; a new bundle is a design decision recorded in a doc.
 
 ## 5. API
 
-`AllPlay-Api-<Stage>` is one HTTP API. Each bundle has an import-free route list at `backend/src/controller/web-api/<bundle>/<bundle>Routes.ts` (method, path, minimum tier). `cdk/` imports these files to create routes; it is the only sanctioned import from `cdk/` into `backend/`, legal because those files import nothing. `cdk/` also reads `backend/src/game-catalog/vocabulary.json` from disk at synth, as it reads Lambda entry files (`productionalization.md` Section 9). A route's CloudFormation id is its position in its list, so a list only grows at its end: a moved route would be created again under a new id and collide with itself on its route key. The same lists generate the IAM route policies for each Identity Pool role from each route's minimum tier, so route authorization is defined in one place.
+`ChatterPlay-Api-<Stage>` is one HTTP API. Each bundle has an import-free route list at `backend/src/controller/web-api/<bundle>/<bundle>Routes.ts` (method, path, minimum tier). `cdk/` imports these files to create routes; it is the only sanctioned import from `cdk/` into `backend/`, legal because those files import nothing. `cdk/` also reads `backend/src/game-catalog/vocabulary.json` from disk at synth, as it reads Lambda entry files (`productionalization.md` Section 9). A route's CloudFormation id is its position in its list, so a list only grows at its end: a moved route would be created again under a new id and collide with itself on its route key. The same lists generate the IAM route policies for each Identity Pool role from each route's minimum tier, so route authorization is defined in one place.
 
 `POST /v1/decisions` has its own throttling: 50 requests per second, burst 100.
 
@@ -77,16 +93,16 @@ Each Lambda role is granted only the specific table ARNs (and index ARNs), Bedro
 
 ## 7. Pipeline
 
-`AllPlayPipeline` uses CDK Pipelines (`pipelines.CodePipeline`, pipeline type V2) and self-mutates.
+`ChatterPlayPipeline` uses CDK Pipelines (`pipelines.CodePipeline`, pipeline type V2) and self-mutates.
 
 | Step | Behavior |
 |---|---|
-| Source | GitHub repository `seththeeke/allplay`, branch `main`, through an AWS CodeConnections connection whose ARN is read at deploy time from the SSM parameter `/allplay/github-connection-arn`, so the public repository holds no account identifiers. Pushes do not trigger the pipeline |
+| Source | GitHub repository `seththeeke/allplay`, branch `main`, through an AWS CodeConnections connection whose ARN is read at deploy time from the SSM parameter `/chatterplay/github-connection-arn`, so the public repository holds no account identifiers. Pushes do not trigger the pipeline |
 | Triggers | EventBridge Scheduler daily at 10:00 UTC, and `POST /v1/admin/deployments` from either stage |
 | Synth | `npm ci` in each package; lint everywhere; unit tests with coverage gates in `backend/`, `web-app/` and `cdk/`; `web-app` build; `cdk synth` with cdk-nag checks |
 | Self-mutate | Updates the pipeline from the synthesized template |
 | Deploy Test | `AllPlayStateful-Test`, then `AllPlayApp-Test` |
-| Test verification | A CodeBuild step (`CodeBuildStep`) with `INTEGRATION_SCOPE=stage`: API integration tests against Test (`backend` `npm run test:integration` with the stage's API URL), including tests that write data. Its role holds only the stage's `verifyGrants`: each construct that integration tests exercise adds the grants they need there, such as a table's read and write. Test accounts (`authn-authz.md` Section 10) are managed through `AllPlay-IntegrationAccounts-Test`, a role in `AllPlayStateful-Test` only, holding `AdminCreateUser`, `AdminSetUserPassword`, `AdminAddUserToGroup` and `AdminDeleteUser` on that pool; the verification role may assume it by name, so its policy needs no wildcard and no reference into the stage. Tests that write tag their data with the run id (`itest-<build id>`) and remove it after the file's tests. Then a smoke test of the Test CloudFront URL, and Playwright browser smoke tests from CDK-10 |
+| Test verification | A CodeBuild step (`CodeBuildStep`) with `INTEGRATION_SCOPE=stage`: API integration tests against Test (`backend` `npm run test:integration` with the stage's API URL), including tests that write data. Its role holds only the stage's `verifyGrants`: each construct that integration tests exercise adds the grants they need there, such as a table's read and write. Test accounts (`authn-authz.md` Section 10) are managed through `ChatterPlay-IntegrationAccounts-Test`, a role in `AllPlayStateful-Test` only, holding `AdminCreateUser`, `AdminSetUserPassword`, `AdminAddUserToGroup` and `AdminDeleteUser` on that pool; the verification role may assume it by name, so its policy needs no wildcard and no reference into the stage. Tests that write tag their data with the run id (`itest-<build id>`) and remove it after the file's tests. Then a smoke test of the Test CloudFront URL, and Playwright browser smoke tests from CDK-10 |
 | Deploy Prod | Runs only when Test verification passes: `AllPlayStateful-Prod`, then `AllPlayApp-Prod` |
 | Prod verification | The same step with `INTEGRATION_SCOPE=readonly`, so tests that write are skipped: load the site and `GET /v1/health`; from AA-4 also obtain guest credentials and `GET /v1/games`; from CDK-10 the Playwright smoke tests except the one that deals a game, which runs in Test only (`SMOKE_WRITES=stage`). Chromium's system libraries come from the build image's `dnf`, because Playwright installs them only on Debian and Ubuntu |
 
@@ -102,7 +118,7 @@ The stages serve from their default CloudFront and API Gateway URLs until a doma
 
 Target: fixed infrastructure cost under $25 per month, excluding usage-driven Bedrock and Transcribe.
 
-Budget: an AWS Budgets monthly cost budget of $25 (defined in `AllPlayPipeline`) notifies the alert email at 80% actual, 100% actual and 100% forecasted spend. Three more monthly budgets of $20, for Polly, Transcribe and Bedrock, pull the andon cord (`productionalization.md` Section 4).
+Budget: an AWS Budgets monthly cost budget of $25 (defined in `ChatterPlayPipeline`) notifies the alert email at 80% actual, 100% actual and 100% forecasted spend. Three more monthly budgets of $20, for Polly, Transcribe and Bedrock, pull the andon cord (`productionalization.md` Section 4).
 
 Telemetry kept:
 
@@ -118,7 +134,7 @@ Telemetry not used: X-Ray tracing, CloudWatch dashboards, custom CloudWatch metr
 
 ### 9.1 Alarms
 
-Per stage, notifying the alert topic `AllPlay-Alerts` (defined in `AllPlayPipeline`, with an email subscription to the address in `ALERT_EMAIL` in that stack):
+Per stage, notifying the alert topic `ChatterPlay-Alerts` (defined in `ChatterPlayPipeline`, with an email subscription to the address in `ALERT_EMAIL` in that stack):
 
 1. `DecisionApi` errors at least 5 in 5 minutes.
 2. `GameApi` errors at least 5 in 5 minutes.
@@ -143,11 +159,11 @@ Per stage, notifying the alert topic `AllPlay-Alerts` (defined in `AllPlayPipeli
 Done once by hand, documented in `docs/runbooks/bootstrap.md`:
 
 1. `cdk bootstrap` of the account and region.
-2. A CodeConnections connection to GitHub, authorized in the console; its ARN is stored in the SSM parameter `/allplay/github-connection-arn`.
-3. Confirming the `AllPlay-Alerts` email subscription from the inbox after the first pipeline deploy.
+2. A CodeConnections connection to GitHub, authorized in the console; its ARN is stored in the SSM parameter `/chatterplay/github-connection-arn`.
+3. Confirming the `ChatterPlay-Alerts` email subscription from the inbox after the first pipeline deploy.
 4. The federation secret per stage (`authn-authz.md` Section 3.1) and the Google and Apple developer configuration.
 5. The integration test secret `allplay/test/integration`.
-6. The first `cdk deploy AllPlayPipeline`; afterward the pipeline deploys itself.
+6. The first `cdk deploy ChatterPlayPipeline`; afterward the pipeline deploys itself.
 
 Every mutating command follows the CLAUDE.md deploy safety gate.
 
@@ -204,22 +220,22 @@ web-app/src/
   services/        API clients, each with a live and an in-memory implementation
   voice/           Transcribe capture, Polly playback, key handling
   themes/          one stylesheet per theme, tokens on :root
-  models/          re-exports of backend/src/models/api through the @allplay/api-models alias
+  models/          re-exports of backend/src/models/api through the @chatterplay/api-models alias
   config.ts        loads /config.json
 web-app/tests/     mirrors src/, plus smoke/ for Playwright
 web-app/test-data/ data for the in-memory mode
 ```
 
-The API contract models are defined once in `backend/src/models/api/` and imported by `web-app` through the `@allplay/api-models` path alias. Files in `models/api/` import only `zod`, which a lint rule enforces. The in-memory mode (`VITE_DATA_MODE=memory`) replaces every service with its in-memory implementation and powers the execution phase 3 prototype.
+The API contract models are defined once in `backend/src/models/api/` and imported by `web-app` through the `@chatterplay/api-models` path alias. Files in `models/api/` import only `zod`, which a lint rule enforces. The in-memory mode (`VITE_DATA_MODE=memory`) replaces every service with its in-memory implementation and powers the execution phase 3 prototype.
 
 ### 11.3 cdk/
 
 ```
 cdk/
   bin/app.ts             app entry: the pipeline stack, which holds the Test and Prod stages
-                         (deploy one by hand as AllPlayPipeline/<Stage>/*)
-  lib/stage.ts           AllPlayStage (stateful and app stacks for one stage)
-  lib/stacks/            AllPlayPipeline, AllPlayStateful, AllPlayApp
+                         (deploy one by hand as ChatterPlayPipeline/<Stage>/*)
+  lib/stage.ts           ChatterPlayStage (stateful and app stacks for one stage)
+  lib/stacks/            ChatterPlayPipeline, ChatterPlayStateful, ChatterPlayApp
   lib/constructs/        Section 3
   lib/nag.ts             acknowledgment helper for findings on CDK-generated resources
   tests/                 mirrors lib/; fine-grained assertions, no snapshots
@@ -227,7 +243,7 @@ cdk/
 
 ### 11.4 ios/
 
-Xcode project `AllPlay`, SwiftUI, Amplify Swift, a Swift package `AllPlayKit` for models, API client and view models (unit tested with XCTest), and SwiftLint. API contract fixtures exported from backend tests are decoded in iOS tests to keep the Swift models in step with `models/api/`.
+Xcode project `ChatterPlay`, SwiftUI, Amplify Swift, a Swift package `ChatterPlayKit` for models, API client and view models (unit tested with XCTest), and SwiftLint. API contract fixtures exported from backend tests are decoded in iOS tests to keep the Swift models in step with `models/api/`.
 
 ## 12. Tooling and Enforcement
 
@@ -257,7 +273,7 @@ Superseded on 2026-11-20 by `local-development.md`: the AWS Emulator is not used
 
 The AWS Emulator (`github.com/aws/aws-emulator`, launched 2026-11-11) runs AWS APIs locally at `https://127.0.0.1:9297` with no AWS account. On macOS it runs in Docker from an image built with the project's documented Dockerfile. State lives in memory and is lost when the emulator stops; IAM policies are not evaluated.
 
-All Play uses the emulator for the parts of the backend whose AWS behavior it reproduces, and keeps everything else on fakes in unit tests and on the Test stage in integration tests.
+Chatter Play Games uses the emulator for the parts of the backend whose AWS behavior it reproduces, and keeps everything else on fakes in unit tests and on the Test stage in integration tests.
 
 | Use the emulator for | Use fakes or the Test stage for |
 |---|---|
@@ -282,14 +298,15 @@ Tooling:
 | CDK-2 | 2. Rule and build setup | `backend/` package: tsconfig, ESLint with all custom rules, Vitest with coverage thresholds, folder skeleton |
 | CDK-3 | 2. Rule and build setup | `web-app/` package: Vite, React, Tailwind, ESLint, Vitest, Playwright, folder skeleton |
 | CDK-4 | 2. Rule and build setup | `cdk/` package: app entry, stage, empty stacks, base constructs, cdk-nag, tests |
-| CDK-5 | 3a. Pipeline walking skeleton | `AllPlayPipeline`: source, synth, self-mutate, Test and Prod stages, schedule, budget, alert topic; bootstrap runbook |
+| CDK-5 | 3a. Pipeline walking skeleton | `ChatterPlayPipeline`: source, synth, self-mutate, Test and Prod stages, schedule, budget, alert topic; bootstrap runbook |
 | CDK-6 | 3a. Pipeline walking skeleton | `WebHosting` construct; the pipeline deploys the in-memory prototype to Test and Prod |
-| SK-1 to SK-3 | 3a. Pipeline walking skeleton | `AllPlayFunction` and `AllPlayApi` constructs with the public health route and its Lambda, integration and smoke tests in the pipeline, a recorded green run (`README.md`, phase 3a) |
+| SK-1 to SK-3 | 3a. Pipeline walking skeleton | `ChatterPlayFunction` and `ChatterPlayApi` constructs with the public health route and its Lambda, integration and smoke tests in the pipeline, a recorded green run (`README.md`, phase 3a) |
 | CDK-7 | 4. Authentication | `ApiBundle`, `AWS_IAM` routes from route lists, route policy generation |
 | CDK-8 | 5. Game Engine | `GameApi` bundle wiring and the integration test stage step |
 | CDK-9 | 6. Action Decider | `DecisionApi` wiring, Bedrock grants, `TranscribeVocabulary`, `ScheduledJob` for the rollup, alarms |
 | CDK-10 | 7. Web app polishing | Playwright smoke step and Prod verification step |
 | CDK-11 | After a domain is registered | Domain props, certificates, aliases, SES email |
+| RB-1 | Rebrand | The product is Chatter Play Games: user-facing text, code, packages, environment variables and every resource outside Section 1.1; the pipeline stack becomes `ChatterPlayPipeline` (`bootstrap.md` Section 5) |
 | CDK-12 | Superseded by `local-development.md` | Emulator Dockerfile and run script, `test:emulator` setup, first emulator tests for the `Players` and `Preferences` DAOs |
 
 Authentication, data and engine resources are added by the legs of their own specs (`AA-*`, `DM-*`, `GE-*`, `AD-*`), using these constructs.
