@@ -42,6 +42,20 @@ export function isProd(stage: StageName): boolean {
   return stage === "Prod";
 }
 
+/** The registered domain (cdk-stacks.md section 8). */
+export const DOMAIN_NAME = "chatterplaygames.com";
+
+export interface StageHosts {
+  web: string;
+  api: string;
+}
+
+/** Each stage's host names. */
+export const STAGE_HOSTS: Readonly<Record<StageName, StageHosts>> = {
+  Test: { web: `test.${DOMAIN_NAME}`, api: `test-api.${DOMAIN_NAME}` },
+  Prod: { web: DOMAIN_NAME, api: `api.${DOMAIN_NAME}` },
+};
+
 /** Who may play a stage (productionalization.md section 3). */
 export type AccessMode = "OPEN" | "INVITE_ONLY";
 

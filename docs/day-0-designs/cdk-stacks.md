@@ -53,6 +53,7 @@ Cognito trigger Lambdas live in the stateful stack because the User Pool referen
 | `ApiBundle` | One Lambda per bundle with its routes built from the bundle's route list file (Section 5) |
 | `UserPool`, `IdentityPool` | Per `authn-authz.md` Sections 3 and 4 |
 | `WebHosting` | Private S3 bucket, CloudFront with origin access control, SPA routing function, security headers, `config.json` deployment |
+| `StageDomain` | The stage's certificate and DNS alias records (Section 8) |
 | `TranscribeVocabulary` | Custom resource that creates, updates and deletes the stage's Transcribe custom vocabulary |
 | `ScheduledJob` | EventBridge Scheduler schedule targeting an `ChatterPlayFunction` with retries and a dead-letter queue |
 | `ChatterPlayAlarm` | CloudWatch alarm wired to the alert topic |
@@ -81,7 +82,7 @@ Each Lambda role is granted only the specific table ARNs (and index ARNs), Bedro
 
 `POST /v1/decisions` has its own throttling: 50 requests per second, burst 100.
 
-`GET /v1/health` is the only route without `AWS_IAM`. It is served by the dedicated `HealthApi` Lambda (bundle `health`), reads no data, and returns `200` with `{ "status": "OK", "stage": "<Stage>" }`. The API is reached at its default `execute-api` URL until a domain exists (Section 8), and the stage's `config.json` carries that URL as `apiUrl`. The web app's `/health` page calls the route and shows the result.
+`GET /v1/health` is the only route without `AWS_IAM`. It is served by the dedicated `HealthApi` Lambda (bundle `health`), reads no data, and returns `200` with `{ "status": "OK", "stage": "<Stage>" }`. The API is reached at the stage's API host (Section 8), and the stage's `config.json` carries that URL as `apiUrl`. The web app's `/health` page calls the route and shows the result.
 
 ## 6. Web Hosting
 
@@ -110,9 +111,20 @@ CodeBuild uses the small ARM Linux image with npm caching. A failed run sends a 
 
 GitHub Actions runs lint and unit tests on every pull request and every push to `main` (no AWS access). Branch protection on `main` requires that check.
 
-## 8. Domain (Deferred)
+## 8. Domain
 
-The stages serve from their default CloudFront and API Gateway URLs until a domain is registered. The stage class accepts an optional `domain` prop; when set, it adds a Route 53 hosted zone lookup, an ACM certificate, CloudFront aliases (`<domain>` for Prod, `test.<domain>` for Test), an API custom domain (`api.<domain>`, `api.test.<domain>`), app client callback URLs, and an SES domain identity that becomes the Cognito email sender. No other construct changes.
+`chatterplaygames.com` is registered through Route 53, which created its hosted zone. The zone's id is in CDK context (`chatterplay:hostedZoneId`), so synth needs no credentials.
+
+| Stage | Web | API |
+|---|---|---|
+| Test | `test.chatterplaygames.com` | `test-api.chatterplaygames.com` |
+| Prod | `chatterplaygames.com` | `api.chatterplaygames.com` |
+
+1. `StageDomain`, in the app stack, creates one ACM certificate per stage for both hosts, validated through DNS, and the alias records: IPv4 and IPv6 for the web host, IPv4 for the API host.
+2. The CloudFront distribution takes the web host as its alias. The HTTP API has a regional custom domain mapped to its default stage.
+3. `config.json`, the stack outputs and the pipeline's checks use these hosts. The Content Security Policy allows the stage's API host only.
+4. The default CloudFront and `execute-api` URLs keep working, and CORS and the web client's callback URLs list both web origins. A guest's identity lives in browser storage per origin, so a guest who played at the CloudFront URL keeps that game only there.
+5. Cognito sends email from its default sender until SES is set up (CDK-13).
 
 ## 9. Cost Controls and Telemetry
 
@@ -151,7 +163,7 @@ Per stage, notifying the alert topic `ChatterPlay-Alerts` (defined in `ChatterPl
 | Pipeline (V2 action minutes, about 25 minutes per day) and CodeBuild (ARM small) | $4.50 |
 | CloudWatch Logs ingestion and storage at low traffic | $1.00 |
 | DynamoDB, S3, CloudFront, API Gateway, Lambda, Cognito at day 0 traffic | Free tier or under $1.00 |
-| Route 53 hosted zone (after the domain exists) | $0.50 |
+| Route 53 hosted zone | $0.50 |
 | Total | About $9 |
 
 ## 10. Manual Prerequisites
@@ -305,7 +317,8 @@ Tooling:
 | CDK-8 | 5. Game Engine | `GameApi` bundle wiring and the integration test stage step |
 | CDK-9 | 6. Action Decider | `DecisionApi` wiring, Bedrock grants, `TranscribeVocabulary`, `ScheduledJob` for the rollup, alarms |
 | CDK-10 | 7. Web app polishing | Playwright smoke step and Prod verification step |
-| CDK-11 | After a domain is registered | Domain props, certificates, aliases, SES email |
+| CDK-11 | Domain | `StageDomain`, certificates, aliases and the API custom domain (Section 8) |
+| CDK-13 | Open | An SES domain identity for `chatterplaygames.com` as the Cognito email sender |
 | RB-1 | Rebrand | The product is Chatter Play Games: user-facing text, code, packages, environment variables and every resource outside Section 1.1; the pipeline stack becomes `ChatterPlayPipeline` (`bootstrap.md` Section 5) |
 | CDK-12 | Superseded by `local-development.md` | Emulator Dockerfile and run script, `test:emulator` setup, first emulator tests for the `Players` and `Preferences` DAOs |
 

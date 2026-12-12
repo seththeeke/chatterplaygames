@@ -88,6 +88,8 @@ How the `allplays` AWS account was prepared for the Chatter Play Games pipeline 
 
 On 2026-11-20, pipeline execution `16c934e5-b26e-47e0-891a-d5a42d5b6044` passed every stage: Source, Build, UpdatePipeline, Assets, Test (with `VerifyTest`) and Prod (with `VerifyProd`). On both stages, `/health` reports a 200 from `GET /v1/health`.
 
+The URLs at the time, which still answer beside the stages' own hosts (`cdk-stacks.md` Section 8):
+
 | Stage | Web | API |
 |---|---|---|
 | Test | https://d1ylknv7q5yxkl.cloudfront.net | https://pdxqi22s34.execute-api.us-east-1.amazonaws.com/ |

@@ -180,7 +180,7 @@ Each document WILL not:
 #### Platform and Operations
 
 15. AWS accounts: Test and Prod are separate CDK stages deployed into a single AWS account, with the pipeline in the same account. All resource names are stage-prefixed.
-15a. Domain: no domain is registered yet. Both stages serve from their default CloudFront URLs, and the CDK stacks accept an optional domain configuration so a custom domain and certificate can be attached later without restructuring.
+15a. Domain: `chatterplaygames.com`, registered 2026-12-12. Prod serves at `chatterplaygames.com` and `api.chatterplaygames.com`, Test at `test.chatterplaygames.com` and `test-api.chatterplaygames.com` (`cdk-stacks.md` Section 8).
 16. Promotion: the pipeline runs on a daily schedule and on demand from /admin. It deploys to Test, runs the integration test suite against Test, and deploys to Prod automatically when those tests pass. The pipeline self-mutates before deploying.
 17. Metrics: daily metric rollups (total users, 30 day active users, hard and soft turn failures, move round-trip latency) are stored in DynamoDB and charted directly in the /admin page. No CloudWatch dashboard is built.
 17a. Cost ceiling: fixed infrastructure cost stays under $25 per month, excluding usage-driven Bedrock and Transcribe charges. The stack is serverless only with no always-on resources (no NAT gateways, no provisioned capacity), and an AWS Budgets alarm fires at the limit.

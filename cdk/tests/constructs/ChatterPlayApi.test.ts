@@ -4,6 +4,7 @@ import { AwsSolutionsChecks } from "cdk-nag";
 import { describe, expect, it } from "vitest";
 import { ChatterPlayApi } from "../../lib/constructs/ChatterPlayApi";
 import { ChatterPlayFunction } from "../../lib/constructs/ChatterPlayFunction";
+import { StageDomain } from "../../lib/constructs/StageDomain";
 import { testApp } from "../testApp";
 
 function synth() {
@@ -12,6 +13,7 @@ function synth() {
   const api = new ChatterPlayApi(stack, "Api", {
     stage: "Test",
     allowedOrigins: ["https://example.cloudfront.net"],
+    domain: new StageDomain(stack, "Domain", { stage: "Test" }),
   });
   const fn = new ChatterPlayFunction(stack, "HealthApi", {
     stage: "Test",
@@ -58,6 +60,21 @@ describe("ChatterPlayApi", () => {
     template.hasResourceProperties("AWS::Logs::LogGroup", { RetentionInDays: 14 });
   });
 
+  it("maps the stage's API host name to the default stage", () => {
+    const { template, api, stack } = synth();
+    template.hasResourceProperties("AWS::ApiGatewayV2::DomainName", {
+      DomainName: "test-api.chatterplaygames.com",
+      DomainNameConfigurations: [
+        Match.objectLike({
+          CertificateArn: { Ref: Match.stringLikeRegexp("^DomainCertificate") },
+          EndpointType: "REGIONAL",
+        }),
+      ],
+    });
+    template.hasResourceProperties("AWS::ApiGatewayV2::ApiMapping", { Stage: "$default" });
+    expect(JSON.stringify(stack.resolve(api.url))).toContain("ApiDomainName");
+  });
+
   it("adds a public route without an authorizer", () => {
     const { template, api, stack } = synth();
     template.hasResourceProperties("AWS::ApiGatewayV2::Route", {
@@ -74,7 +91,11 @@ describe("ChatterPlayApi", () => {
 
   it("throttles a bundle route on the stage only after the route exists", () => {
     const stack = new Stack(testApp(), "Throttled", { env: { region: "us-east-1" } });
-    const api = new ChatterPlayApi(stack, "Api", { stage: "Test", allowedOrigins: ["https://x"] });
+    const api = new ChatterPlayApi(stack, "Api", {
+      stage: "Test",
+      allowedOrigins: ["https://x"],
+      domain: new StageDomain(stack, "Domain", { stage: "Test" }),
+    });
     const fn = new ChatterPlayFunction(stack, "DecisionApi", {
       stage: "Test",
       name: "DecisionApi",

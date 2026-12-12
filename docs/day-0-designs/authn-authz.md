@@ -50,7 +50,7 @@ One pool per stage: `ChatterPlay-Users-<Stage>`.
 | Account recovery | Email only |
 | Token validity | ID and access tokens 1 hour; refresh token 90 days |
 | Domain | Cognito managed domain `allplay-<stage>-<suffix>` for managed login (OAuth), where `<suffix>` is a fixed random string in CDK context, so public URLs never carry the account id |
-| Email sender | Cognito default email until a domain exists; Amazon SES from a verified domain afterward (added in the domain leg, `cdk-stacks.md` Section 8) |
+| Email sender | Cognito default email until Amazon SES sends from `chatterplaygames.com` (CDK-13, `cdk-stacks.md` Section 14) |
 | Deletion protection | Prod only |
 
 Groups: `ADMIN` (precedence 1, role `ChatterPlay-AdminRole-<Stage>`), `PLAYER_PLUS` (precedence 5, role `ChatterPlay-PlayerPlusRole-<Stage>`), `PLAYER` (precedence 10, role `ChatterPlay-PlayerRole-<Stage>`).
@@ -59,7 +59,7 @@ App clients (no client secret, SRP and refresh token auth flows, OAuth authoriza
 
 | Client | Callback and sign-out URLs |
 |---|---|
-| `ChatterPlay-Web-<Stage>` | The stage's CloudFront URL (and custom domain when configured), plus `http://localhost:5173/` in Test only |
+| `ChatterPlay-Web-<Stage>` | The stage's web host (`cdk-stacks.md` Section 8) and its CloudFront URL, plus `http://localhost:5173/` in Test only |
 | `ChatterPlay-iOS-<Stage>` | `chatterplay://auth/` |
 
 ### 3.1 Federated Sign-In

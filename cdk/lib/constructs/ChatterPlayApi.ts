@@ -1,8 +1,10 @@
 import { Duration, RemovalPolicy, Validations } from "aws-cdk-lib";
 import { AccessLogField, AccessLogFormat } from "aws-cdk-lib/aws-apigateway";
 import {
+  ApiMapping,
   type CfnStage,
   CorsHttpMethod,
+  DomainName,
   HttpApi,
   HttpMethod,
   HttpNoneAuthorizer,
@@ -17,11 +19,14 @@ import type { IFunction } from "aws-cdk-lib/aws-lambda";
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import { Construct } from "constructs";
 import { resourceName, type StageName } from "../config";
+import type { StageDomain } from "./StageDomain";
 
 export interface ChatterPlayApiProps {
   stage: StageName;
-  /** Web origins allowed by CORS, for example the stage's CloudFront URL. */
+  /** Web origins allowed by CORS: the stage's host name and its CloudFront URL. */
   allowedOrigins: string[];
+  /** The stage's host names and certificate. */
+  domain: StageDomain;
 }
 
 /** A route from a backend route list file that needs no signature. */
@@ -46,12 +51,13 @@ const ACCESS_LOG = AccessLogFormat.custom(
 /**
  * The stage's HTTP API (cdk-stacks.md section 3): AWS_IAM by default, CORS
  * for the stage's web origins, JSON access logs kept 14 days, and default
- * throttling of 20 requests per second with burst 40. It is reached at its
- * default execute-api URL until a domain exists.
+ * throttling of 20 requests per second with burst 40. It is reached at
+ * the stage's API host name; the default execute-api URL keeps answering.
  */
 export class ChatterPlayApi extends Construct {
   readonly api: HttpApi;
   readonly stage: HttpStage;
+  private readonly domainName: DomainName;
   /** Bundle routes by route key, for settings that name them. */
   private readonly routes = new Map<string, HttpRoute>();
 
@@ -85,12 +91,23 @@ export class ChatterPlayApi extends Construct {
       retention: RetentionDays.TWO_WEEKS,
       removalPolicy: RemovalPolicy.DESTROY,
     });
+    this.domainName = new DomainName(this, "DomainName", {
+      domainName: props.domain.hosts.api,
+      certificate: props.domain.certificate,
+    });
+    props.domain.routeApi(this.domainName);
     this.stage = new HttpStage(this, "DefaultStage", {
       httpApi: this.api,
       stageName: "$default",
       autoDeploy: true,
       throttle: { rateLimit: 20, burstLimit: 40 },
       accessLogSettings: { destination: new LogGroupLogDestination(logGroup), format: ACCESS_LOG },
+    });
+    /* Declared here because HttpStage's own mapping takes its id from the pipeline stack's path. */
+    new ApiMapping(this, "Mapping", {
+      api: this.api,
+      domainName: this.domainName,
+      stage: this.stage,
     });
   }
 
@@ -114,9 +131,9 @@ export class ChatterPlayApi extends Construct {
     );
   }
 
-  /** The default execute-api URL, ending in a slash. */
+  /** The API's URL at the stage's host name, ending in a slash. */
   get url(): string {
-    return this.stage.url;
+    return `https://${this.domainName.name}/`;
   }
 
   /** Adds a route that needs no signature. Only the health check is public (cdk-stacks.md section 5). */

@@ -26,10 +26,18 @@ describe("ChatterPlayAppStack", () => {
     });
   });
 
-  it("allows the stage's CloudFront origin through CORS", () => {
+  it("allows the stage's host name and its CloudFront origin through CORS and sign-in", () => {
     const { template } = synth();
     const api = Object.values(template.findResources("AWS::ApiGatewayV2::Api"))[0];
-    expect(JSON.stringify(api)).toContain("WebDistribution");
+    const [client] = Object.values(
+      template.findResources("AWS::Cognito::UserPoolClient", {
+        Properties: { ClientName: "ChatterPlay-Web-Test" },
+      }),
+    );
+    for (const resource of [api, client]) {
+      expect(JSON.stringify(resource)).toContain("https://test.chatterplaygames.com");
+      expect(JSON.stringify(resource)).toContain("WebDistribution");
+    }
   });
 
   it("writes config.json with the stage, live mode, voice through AWS and the API URL", () => {
@@ -44,7 +52,7 @@ describe("ChatterPlayAppStack", () => {
     });
     const deployments = JSON.stringify(template.findResources("Custom::CDKBucketDeployment"));
     expect(deployments).toMatch(
-      /"SourceMarkers":\[\{\},\{"<<marker:0xbaba:0>>":\{"Ref":"Api\w+"\}/,
+      /"SourceMarkers":\[\{\},\{"<<marker:0xbaba:0>>":\{"Ref":"ApiDomainName\w+"\}/,
     );
   });
 

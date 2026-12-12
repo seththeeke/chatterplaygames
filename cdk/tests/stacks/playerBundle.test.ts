@@ -3,6 +3,7 @@ import { Match, Template } from "aws-cdk-lib/assertions";
 import { Code, Function as LambdaFunction, Runtime } from "aws-cdk-lib/aws-lambda";
 import { describe, expect, it } from "vitest";
 import { ChatterPlayApi } from "../../lib/constructs/ChatterPlayApi";
+import { StageDomain } from "../../lib/constructs/StageDomain";
 import { ChatterPlayStage } from "../../lib/stage";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
@@ -100,7 +101,11 @@ describe("player bundle", () => {
 
   it("refuses a public route in an IAM bundle", () => {
     const stack = new Stack(testApp(), "Refuse");
-    const api = new ChatterPlayApi(stack, "Api", { stage: "Test", allowedOrigins: ["https://x"] });
+    const api = new ChatterPlayApi(stack, "Api", {
+      stage: "Test",
+      allowedOrigins: ["https://x"],
+      domain: new StageDomain(stack, "Domain", { stage: "Test" }),
+    });
     const fn = new LambdaFunction(stack, "Fn", {
       runtime: Runtime.NODEJS_22_X,
       handler: "index.handler",

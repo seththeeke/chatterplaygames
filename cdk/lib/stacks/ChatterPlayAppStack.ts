@@ -19,6 +19,7 @@ import { ChatterPlayApi } from "../constructs/ChatterPlayApi";
 import { ChatterPlayFunction } from "../constructs/ChatterPlayFunction";
 import { ScheduledJob } from "../constructs/ScheduledJob";
 import { IdentityAccess } from "../constructs/IdentityAccess";
+import { StageDomain } from "../constructs/StageDomain";
 import { WebHosting } from "../constructs/WebHosting";
 import type { ChatterPlayStatefulStack } from "./ChatterPlayStatefulStack";
 
@@ -57,10 +58,16 @@ export class ChatterPlayAppStack extends Stack {
     super(scope, id, props);
     this.stage = props.stage;
     this.addStackDependency(props.stateful);
-    this.web = new WebHosting(this, "Web", { stage: props.stage, assetPath: props.webAssetPath });
+    const domain = new StageDomain(this, "Domain", { stage: props.stage });
+    this.web = new WebHosting(this, "Web", {
+      stage: props.stage,
+      assetPath: props.webAssetPath,
+      domain,
+    });
     this.api = new ChatterPlayApi(this, "Api", {
       stage: props.stage,
-      allowedOrigins: [this.web.origin],
+      allowedOrigins: [this.web.origin, this.web.defaultOrigin],
+      domain,
     });
     const health = new ChatterPlayFunction(this, "HealthApi", {
       stage: props.stage,
@@ -75,6 +82,7 @@ export class ChatterPlayAppStack extends Stack {
     const users = props.stateful.users;
     const webUrls = [
       `${this.web.origin}/`,
+      `${this.web.defaultOrigin}/`,
       ...(props.stage === "Test" ? ["http://localhost:5173/"] : []),
     ];
     this.webClient = users.appClient(this, "WebClient", resourceName("Web", props.stage), {

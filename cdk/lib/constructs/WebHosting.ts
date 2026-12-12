@@ -26,11 +26,14 @@ import {
 import { BucketDeployment, CacheControl, Source } from "aws-cdk-lib/aws-s3-deployment";
 import { Construct, type IConstruct } from "constructs";
 import { resourceName, type StageName } from "../config";
+import type { StageDomain } from "./StageDomain";
 
 export interface WebHostingProps {
   stage: StageName;
   /** Directory holding the web app's production build (`index.html`, `assets/`). */
   assetPath: string;
+  /** The stage's host names and certificate. */
+  domain: StageDomain;
 }
 
 /** Rewrites extensionless paths such as /spider to /index.html so direct links load the app. */
@@ -55,10 +58,6 @@ const ACKNOWLEDGED = [
   [
     "AwsSolutions-CFR3",
     "CloudFront access logs are not in the day 0 telemetry set (cdk-stacks.md section 9).",
-  ],
-  [
-    "AwsSolutions-CFR4",
-    "The default CloudFront certificate is used until a domain exists (cdk-stacks.md section 8).",
   ],
 ] as const;
 
@@ -103,10 +102,12 @@ export class WebHosting extends Construct {
   readonly bucket: IBucket;
   readonly distribution: Distribution;
   private readonly assetPath: string;
+  private readonly host: string;
 
   constructor(scope: Construct, id: string, props: WebHostingProps) {
     super(scope, id);
     this.assetPath = props.assetPath;
+    this.host = props.domain.hosts.web;
     this.bucket = new Bucket(this, "Bucket", {
       blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
       encryption: BucketEncryption.S3_MANAGED,
@@ -125,7 +126,7 @@ export class WebHosting extends Construct {
             /* The API, Cognito (credentials, sign-in, the managed login token exchange), Transcribe streaming and Polly (cdk-stacks.md section 4). */
             [
               "connect-src 'self'",
-              `https://*.execute-api.${region}.amazonaws.com`,
+              `https://${props.domain.hosts.api}`,
               `https://cognito-identity.${region}.amazonaws.com`,
               `https://cognito-idp.${region}.amazonaws.com`,
               `https://*.auth.${region}.amazoncognito.com`,
@@ -163,6 +164,8 @@ export class WebHosting extends Construct {
     });
     this.distribution = new Distribution(this, "Distribution", {
       comment: resourceName("Web", props.stage),
+      domainNames: [this.host],
+      certificate: props.domain.certificate,
       defaultRootObject: "index.html",
       priceClass: PriceClass.PRICE_CLASS_100,
       httpVersion: HttpVersion.HTTP2_AND_3,
@@ -175,13 +178,22 @@ export class WebHosting extends Construct {
         functionAssociations: [{ function: rewrite, eventType: FunctionEventType.VIEWER_REQUEST }],
       },
     });
+    props.domain.routeWeb(this.distribution);
     for (const [rule, reason] of ACKNOWLEDGED) {
       Validations.of(this).acknowledge({ id: rule, reason });
     }
   }
 
-  /** The stage's web origin, for API CORS. */
+  /** The stage's web origin. */
   get origin(): string {
+    return `https://${this.host}`;
+  }
+
+  /**
+   * The distribution's own origin, which keeps working: guests who played
+   * there before the domain existed have their identity in its storage.
+   */
+  get defaultOrigin(): string {
     return `https://${this.distribution.distributionDomainName}`;
   }
 

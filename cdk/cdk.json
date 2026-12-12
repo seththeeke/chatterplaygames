@@ -111,6 +111,7 @@
     "@aws-cdk/aws-stepfunctions-tasks:evaluateExpressionDedicatedFunction": true,
     "@aws-cdk/core:defaultCrossStackReferences": "weak",
     "@aws-cdk/core:target-partitions": ["aws"],
-    "chatterplay:authDomainSuffix": "jbus19"
+    "chatterplay:authDomainSuffix": "jbus19",
+    "chatterplay:hostedZoneId": "Z05461763CBMVQ5PH1V26"
   }
 }

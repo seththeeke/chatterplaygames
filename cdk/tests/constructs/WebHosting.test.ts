@@ -2,13 +2,18 @@ import { Stack } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { AwsSolutionsChecks } from "cdk-nag";
 import { describe, expect, it } from "vitest";
+import { StageDomain } from "../../lib/constructs/StageDomain";
 import { WebHosting } from "../../lib/constructs/WebHosting";
 import { WEB_FIXTURE, testApp } from "../testApp";
 
 function synth(publish = true) {
   const app = testApp();
   const stack = new Stack(app, "WebStack", { env: { region: "us-east-1" } });
-  const web = new WebHosting(stack, "Web", { stage: "Test", assetPath: WEB_FIXTURE });
+  const web = new WebHosting(stack, "Web", {
+    stage: "Test",
+    assetPath: WEB_FIXTURE,
+    domain: new StageDomain(stack, "Domain", { stage: "Test" }),
+  });
   if (publish) web.publish({ stage: "TEST", dataMode: "MEMORY" });
   return { stack, web, template: Template.fromStack(stack) };
 }
@@ -44,6 +49,11 @@ describe("WebHosting", () => {
       DistributionConfig: Match.objectLike({
         DefaultRootObject: "index.html",
         PriceClass: "PriceClass_100",
+        Aliases: ["test.chatterplaygames.com"],
+        ViewerCertificate: Match.objectLike({
+          AcmCertificateArn: { Ref: Match.stringLikeRegexp("^DomainCertificate") },
+          MinimumProtocolVersion: "TLSv1.2_2021",
+        }),
         DefaultCacheBehavior: Match.objectLike({
           ViewerProtocolPolicy: "redirect-to-https",
           FunctionAssociations: [Match.objectLike({ EventType: "viewer-request" })],
@@ -87,7 +97,7 @@ describe("WebHosting", () => {
         SecurityHeadersConfig: Match.objectLike({
           ContentSecurityPolicy: {
             ContentSecurityPolicy: Match.stringLikeRegexp(
-              "connect-src 'self' https://\\*\\.execute-api\\.us-east-1\\.amazonaws\\.com",
+              "connect-src 'self' https://test-api\\.chatterplaygames\\.com ",
             ),
             Override: true,
           },
@@ -109,9 +119,10 @@ describe("WebHosting", () => {
     });
   });
 
-  it("exposes its HTTPS origin", () => {
+  it("exposes its HTTPS origin and the distribution's own", () => {
     const { web, stack } = synth(false);
-    expect(JSON.stringify(stack.resolve(web.origin))).toMatch(
+    expect(web.origin).toBe("https://test.chatterplaygames.com");
+    expect(JSON.stringify(stack.resolve(web.defaultOrigin))).toMatch(
       /^\{"Fn::Join":\["",\["https:\/\/",\{"Fn::GetAtt":\["WebDistribution\w+","DomainName"\]\}\]\]/,
     );
   });
